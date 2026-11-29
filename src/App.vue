@@ -5,17 +5,14 @@ import MonthlyTable from "./components/MonthlyTable.vue";
 import DownUpload from "./components/DownUpload.vue";
 
 import { useBaseKreditStore, useRealKreditStore } from "./stores/kredit.ts";
-import { useDarlehenStore } from "./stores/darlehen.ts";
+import { useAppStore } from "./stores/app.ts";
+
+const storeApp = useAppStore();
 
 const plaene = [useBaseKreditStore(), useRealKreditStore()];
-const plan_index = ref(0);
-const plan = computed(() => plaene[plan_index.value]);
-const darlehen = useDarlehenStore();
-
+const plan = computed(() => plaene[storeApp.plan_index]);
 const version = __APP_VERSION__;
 const commit = __COMMIT_HASH__;
-
-const storeDarlehen = useDarlehenStore();
 </script>
 
 <template>
@@ -44,8 +41,8 @@ const storeDarlehen = useDarlehenStore();
     <button
       v-for="(plan, index) in plaene"
       class="button"
-      :class="{ selected: plan_index == index }"
-      @click="plan_index = index"
+      :class="{ selected: storeApp.plan_index == index }"
+      @click="storeApp.plan_index = index"
     >
       {{ plan.id }}
     </button>
