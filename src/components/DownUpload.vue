@@ -119,7 +119,7 @@ async function onFileChange(event: Event) {
 </script>
 
 <template>
-  <div style="margin-bottom: 1em; display: flex; gap: 1em">
+  <div style="display: flex; gap: 1em">
     <button class="button" @click="downloadDarlehenDaten">Download</button>
     <button class="button" type="button" @click="uploadDarlehenDaten">
       Uplaod

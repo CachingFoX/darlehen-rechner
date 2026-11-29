@@ -3,11 +3,7 @@ import { ref, computed, watch } from "vue";
 import ConfirmInput from "./ConfirmInput.vue";
 import ValueCurrency from "./ValueCurrency.vue";
 import ValuePercent from "./ValuePercent.vue";
-import {
-  textMonatKurzJahr,
-  textMonatLangJahr,
-  textZeitspanne,
-} from "../utils/time.ts";
+import { textMonatLangJahr, textZeitspanne } from "../utils/time.ts";
 
 const props = defineProps({
   planOrigin: { type: Object, default: null },

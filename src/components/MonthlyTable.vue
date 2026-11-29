@@ -4,6 +4,9 @@ import ValueCurrency from "./ValueCurrency.vue";
 import ValuePercent from "./ValuePercent.vue";
 import { textMonatLang } from "../utils/time.ts";
 import { useDarlehenStore } from "../stores/darlehen.ts";
+import { useAppStore } from "../stores/app.ts";
+
+const storeApp = useAppStore();
 
 const props = defineProps({
   plan: { type: Object, default: null },
@@ -162,13 +165,23 @@ const sondertilgung_del_disabled = (index: number): boolean => {
           </td>
           <td class="right">
             <ValuePercent :value="rate.tilgung" class="monospace" />
-            <button class="btngroup" @click="tilgung_dec(Number(index))">
+
+            <button
+              v-show="storeApp.edit_mode"
+              class="btngroup"
+              @click="tilgung_dec(Number(index))"
+            >
               -
             </button>
-            <button class="btngroup" @click="tilgung_inc(Number(index))">
+            <button
+              v-show="storeApp.edit_mode"
+              class="btngroup"
+              @click="tilgung_inc(Number(index))"
+            >
               +
             </button>
             <button
+              v-show="storeApp.edit_mode"
               class="btngroup"
               @click="tilgung_del(Number(index))"
               :disabled="tilgung_del_disabled(Number(index))"
@@ -176,6 +189,7 @@ const sondertilgung_del_disabled = (index: number): boolean => {
               ✕
             </button>
             <button
+              v-show="storeApp.edit_mode"
               class="btngroup"
               @click="tilgung_xxx(Number(index))"
               :disabled="tilgung_xxx_disabled(Number(index))"
@@ -187,6 +201,7 @@ const sondertilgung_del_disabled = (index: number): boolean => {
             <ValueCurrency :value="rate.zins * -1" class="monospace" />
             {{ zinstage(Number(index)) }}
             <button
+              v-show="storeApp.edit_mode"
               class="btngroup"
               @click="zinstage_dec(Number(index))"
               :disabled="zinstage_dec_disabled(Number(index))"
@@ -194,6 +209,7 @@ const sondertilgung_del_disabled = (index: number): boolean => {
               -
             </button>
             <button
+              v-show="storeApp.edit_mode"
               class="btngroup"
               @click="zinstage_inc(Number(index))"
               :disabled="zinstage_inc_disabled(Number(index))"
@@ -201,6 +217,7 @@ const sondertilgung_del_disabled = (index: number): boolean => {
               +
             </button>
             <button
+              v-show="storeApp.edit_mode"
               class="btngroup"
               @click="zinstage_zero(Number(index))"
               :disabled="zinstage_zero_disabled(Number(index))"
@@ -208,6 +225,7 @@ const sondertilgung_del_disabled = (index: number): boolean => {
               0
             </button>
             <button
+              v-show="storeApp.edit_mode"
               class="btngroup"
               @click="zinstage_del(Number(index))"
               :disabled="zinstage_del_disabled(Number(index))"
@@ -225,10 +243,12 @@ const sondertilgung_del_disabled = (index: number): boolean => {
               class="monospace"
             />
             <input
+              v-show="storeApp.edit_mode"
               v-model="props.plan.sondertilgungsplan[Number(index)]"
               type="number"
             />
             <button
+              v-show="storeApp.edit_mode"
               class="btngroup"
               @click="sondertilgung_del(Number(index))"
               :disabled="sondertilgung_del_disabled(Number(index))"
