@@ -7,7 +7,7 @@ import {
   textMonatKurzJahr,
   textMonatLangJahr,
   textZeitspanne,
-} from "../stores/time.ts";
+} from "../utils/time.ts";
 
 const props = defineProps({
   planOrigin: { type: Object, default: null },

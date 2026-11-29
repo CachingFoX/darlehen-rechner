@@ -2,37 +2,123 @@
 import { ref, computed, watch } from "vue";
 import ValueCurrency from "./ValueCurrency.vue";
 import ValuePercent from "./ValuePercent.vue";
-import {
-  textMonatKurz,
-  textMonatLang,
-  textMonatKurzJahr,
-  textMonatLangJahr,
-  textZeitspanne,
-} from "../stores/time.ts";
-import {
-  defineKreditStore,
-  useBaseKreditStore,
-  useRealKreditStore,
-} from "../stores/kredit.ts";
+import { textMonatLang } from "../utils/time.ts";
+import { useDarlehenStore } from "../stores/darlehen.ts";
 
 const props = defineProps({
   plan: { type: Object, default: null },
 });
 
-const store = ref(props.plan);
-
-import { useDarlehenStore } from "../stores/darlehen.ts";
+const enable = false;
+const disable = true;
 
 const storeDarlehen = useDarlehenStore();
 
-watch(
-  () => props.plan,
-  (neu, alt) => {
-    store.value = neu;
-    console.log(`Wert geändert von ${alt} zu ${neu}`);
-    // hier auf die Änderung reagieren
-  },
-);
+const tilgung_dec = (index: number) => {
+  if (index in props.plan.tilgungsplan) {
+    props.plan.tilgungsplan[index] = Math.max(
+      props.plan.tilgungsplan[index] - 0.01,
+      0,
+    );
+  } else {
+    props.plan.tilgungsplan[index] = Math.max(
+      storeDarlehen.Tilgungssatz - 0.01,
+      0,
+    );
+  }
+};
+const tilgung_inc = (index: number) => {
+  if (index in props.plan.tilgungsplan) {
+    props.plan.tilgungsplan[index] = props.plan.tilgungsplan[index] + 0.01;
+  } else {
+    props.plan.tilgungsplan[index] = storeDarlehen.Tilgungssatz + 0.01;
+  }
+};
+const tilgung_del = (index: number) => {
+  delete props.plan.tilgungsplan[index];
+};
+const tilgung_xxx = (index: number) => {
+  if (index) {
+    props.plan.tilgungsplan[index] = props.plan.tilgungsplan[index - 1];
+  }
+};
+
+const tilgung_del_disabled = (index: number): boolean => {
+  return index in props.plan.tilgungsplan ? enable : disable;
+};
+const tilgung_xxx_disabled = (index: number): boolean => {
+  return index ? enable : disable;
+};
+
+const zinstage = (index: number) => {
+  if (index in props.plan.zinstageplan) {
+    return props.plan.zinstageplan[index] + " Tage";
+  }
+  return "30 Tage";
+};
+
+const zinstage_dec = (index: number) => {
+  if (index in props.plan.zinstageplan) {
+    props.plan.zinstageplan[index] = Math.max(
+      props.plan.zinstageplan[index] - 1,
+      0,
+    );
+  } else {
+    props.plan.zinstageplan[index] = 29;
+  }
+};
+const zinstage_inc = (index: number) => {
+  if (index in props.plan.zinstageplan) {
+    props.plan.zinstageplan[index] = Math.min(
+      props.plan.zinstageplan[index] + 1,
+      30,
+    );
+  } else {
+    props.plan.zinstageplan[index] = 1;
+  }
+};
+
+const zinstage_del = (index: number) => {
+  delete props.plan.zinstageplan[index];
+};
+
+const zinstage_zero = (index: number) => {
+  props.plan.zinstageplan[index] = 0;
+};
+
+const zinstage_dec_disabled = (index: number) => {
+  return index in props.plan.zinstageplan
+    ? props.plan.zinstageplan[index] <= 0
+      ? disable
+      : enable
+    : enable;
+};
+const zinstage_inc_disabled = (index: number) => {
+  return index in props.plan.zinstageplan
+    ? props.plan.zinstageplan[index] >= 30
+      ? disable
+      : enable
+    : disable;
+};
+const zinstage_del_disabled = (index: number): boolean => {
+  return index in props.plan.zinstageplan ? enable : disable;
+};
+
+const zinstage_zero_disabled = (index: number): boolean => {
+  return index in props.plan.zinstageplan
+    ? props.plan.zinstageplan[index] == 0
+      ? disable
+      : enable
+    : enable;
+};
+
+const sondertilgung_del = (index: number) => {
+  delete props.plan.sondertilgungsplan[index];
+};
+
+const sondertilgung_del_disabled = (index: number): boolean => {
+  return index in props.plan.sondertilgungsplan ? enable : disable;
+};
 </script>
 
 <template>
@@ -49,10 +135,10 @@ watch(
       </tr>
     </thead>
     <tbody>
-      <template v-for="(rate, index) in store.monate">
+      <template v-for="(rate, index) in props.plan.monate" :key="index">
         <tr
           v-if="rate.monat_absolute % 12 == 0 || index == 0"
-          class="subheader full-row"
+          class="subheader"
         >
           <td colspan="1000">
             {{ Math.floor(rate.monat_absolute / 12) }}
@@ -61,7 +147,7 @@ watch(
 
         <tr
           v-if="rate.monat_relative == storeDarlehen.Laufzeit"
-          class="subheader full-row"
+          class="subheader"
         >
           <td>Ende der Zinsbindung</td>
         </tr>
@@ -76,9 +162,58 @@ watch(
           </td>
           <td class="right">
             <ValuePercent :value="rate.tilgung" class="monospace" />
+            <button class="btngroup" @click="tilgung_dec(Number(index))">
+              -
+            </button>
+            <button class="btngroup" @click="tilgung_inc(Number(index))">
+              +
+            </button>
+            <button
+              class="btngroup"
+              @click="tilgung_del(Number(index))"
+              :disabled="tilgung_del_disabled(Number(index))"
+            >
+              ✕
+            </button>
+            <button
+              class="btngroup"
+              @click="tilgung_xxx(Number(index))"
+              :disabled="tilgung_xxx_disabled(Number(index))"
+            >
+              ↓
+            </button>
           </td>
           <td class="right">
             <ValueCurrency :value="rate.zins * -1" class="monospace" />
+            {{ zinstage(Number(index)) }}
+            <button
+              class="btngroup"
+              @click="zinstage_dec(Number(index))"
+              :disabled="zinstage_dec_disabled(Number(index))"
+            >
+              -
+            </button>
+            <button
+              class="btngroup"
+              @click="zinstage_inc(Number(index))"
+              :disabled="zinstage_inc_disabled(Number(index))"
+            >
+              +
+            </button>
+            <button
+              class="btngroup"
+              @click="zinstage_zero(Number(index))"
+              :disabled="zinstage_zero_disabled(Number(index))"
+            >
+              0
+            </button>
+            <button
+              class="btngroup"
+              @click="zinstage_del(Number(index))"
+              :disabled="zinstage_del_disabled(Number(index))"
+            >
+              ✕
+            </button>
           </td>
           <td class="right">
             <ValueCurrency :value="rate.rate" class="monospace" />
@@ -89,6 +224,17 @@ watch(
               :zero="false"
               class="monospace"
             />
+            <input
+              v-model="props.plan.sondertilgungsplan[Number(index)]"
+              type="number"
+            />
+            <button
+              class="btngroup"
+              @click="sondertilgung_del(Number(index))"
+              :disabled="sondertilgung_del_disabled(Number(index))"
+            >
+              ✕
+            </button>
           </td>
           <td class="body right">
             <ValueCurrency :value="rate.zins_total" class="monospace" />
@@ -115,6 +261,23 @@ tr th {
 tr.subheader td {
   font-weight: bold;
   border-bottom: 1px solid #000;
+}
+
+.btngroup {
+  border-radius: 0;
+  border: 1px solid #000;
+  padding: 2px 7px;
+}
+
+.btngroup:first-of-type {
+  border-top-left-radius: 4px;
+  border-bottom-left-radius: 4px;
+  margin-left: 0.5em;
+}
+
+.btngroup:last-of-type {
+  border-top-right-radius: 4px;
+  border-bottom-right-radius: 4px;
 }
 
 /* ---------------------------------------- */
