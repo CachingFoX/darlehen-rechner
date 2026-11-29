@@ -61,15 +61,23 @@ jobs:
       - name: Build-Artefakt hochladen
         uses: actions/upload-pages-artifact@v5
         with:
+          name: dist-files
           path: ./dist
 
   deploy:
     needs: build
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      contents: write
     steps:
+      - name: Build-Artefakt herunterladen
+        uses: actions/download-artifact@v4
+        with:
+          name: dist-files
+          path: ./dist
+
       - name: Auf GitHub Pages deployen
-        id: deployment
-        uses: actions/deploy-pages@v5
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
