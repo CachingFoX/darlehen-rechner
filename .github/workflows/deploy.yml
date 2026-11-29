@@ -46,13 +46,14 @@ jobs:
           echo ----
           echo "GIT_COMMIT_HASH=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
           echo "APP_VERSION=$(git describe --tags --always)" >> $GITHUB_ENV
-          echo ----
           cat $GITHUB_ENV
 
       - name: Anwendung bauen
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
-        run: npm run build
+        run: |
+          echo ${APP_VERSION}
+          npm run build
 
       - name: Pages konfigurieren
         uses: actions/configure-pages@v6

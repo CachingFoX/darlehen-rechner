@@ -78,7 +78,7 @@ function importiere(data: DarlehenData) {
     plaene[0].$patch(ersterVerlauf);
   }
 
-  const zweiterVerlauf = data.Verlaeufe?.[0];
+  const zweiterVerlauf = data.Verlaeufe?.[1];
   if (plaene[1] && zweiterVerlauf) {
     plaene[1].reset();
     plaene[1].$patch(zweiterVerlauf);
