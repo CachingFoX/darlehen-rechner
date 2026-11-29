@@ -33,7 +33,16 @@ const commit = __COMMIT_HASH__;
     >
   </div>
 
-  <DownUpload />
+  <div style="margin-bottom: 1em; display: flex; gap: 1em">
+    <DownUpload style="width: 67%" />
+    <button
+      style="width: 33%"
+      class="button"
+      @click="storeApp.edit_mode = !storeApp.edit_mode"
+    >
+      Edit {{ storeApp.edit_mode ? "deaktivieren" : "aktivieren" }}
+    </button>
+  </div>
 
   <OverviewTable :plan-origin="plaene[0]" :plan-current="plan" />
 
