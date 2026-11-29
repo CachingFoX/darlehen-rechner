@@ -1,23 +1,13 @@
 import { defineStore } from "pinia";
 import { ref, computed } from "vue";
-import {
-  __tilgungsplan,
-  __sondertilgungsplan,
-  __zinstageplan,
-  __tilgungsplan_planed,
-} from "./config";
+
 import { useDarlehenStore } from "./darlehen";
 
 export function useBaseKreditStore() {
-  return defineKreditStore("Plan", __tilgungsplan_planed, {}, __zinstageplan)();
+  return defineKreditStore("Plan", {}, {}, {})();
 }
 export function useRealKreditStore() {
-  return defineKreditStore(
-    "Aktuell",
-    __tilgungsplan,
-    __sondertilgungsplan,
-    __zinstageplan,
-  )();
+  return defineKreditStore("Aktuell", {}, {}, {})();
 }
 
 export function defineKreditStore(
@@ -40,14 +30,9 @@ export function defineKreditStore(
       const zinstageplan = ref(initialZinstageplan);
 
       function __ts(monat_index: number): number {
-        do {
-          if (monat_index in tilgungsplan.value) {
-            return (
-              tilgungsplan.value[monat_index] ?? storeDarlehen.Tilgungssatz
-            );
-          }
-          monat_index--;
-        } while (monat_index > 0);
+        if (monat_index in tilgungsplan.value) {
+          return tilgungsplan.value[monat_index] ?? storeDarlehen.Tilgungssatz;
+        }
         return storeDarlehen.Tilgungssatz;
       }
 
