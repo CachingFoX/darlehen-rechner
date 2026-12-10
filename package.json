@@ -11,9 +11,11 @@
     "type-check": "vue-tsc --build"
   },
   "dependencies": {
+    "@mdi/font": "^7.4.47",
     "pinia": "^4.0.3",
     "pinia-plugin-persistedstate": "^4.7.1",
-    "vue": "^3.5.42"
+    "vue": "^3.5.42",
+    "vuetify": "^4.3.5"
   },
   "devDependencies": {
     "@tsconfig/node24": "^24.0.5",
