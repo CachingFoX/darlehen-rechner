@@ -26,129 +26,118 @@ const storeApp = useAppStore();
         </div>
       </div>
 
-      <div style="margin-top: 1em" v-if="!storeApp.edit_mode">
+      <div style="margin-top: 1em">
         <div class="heading">Name</div>
-        <div>{{ storeDarlehen.Name }}</div>
+        <v-text-field
+          v-show="storeApp.edit_mode"
+          class="input"
+          control-variant="hidden"
+          label="Name"
+          :hide-details="true"
+          :inset="false"
+          variant="outlined"
+          density="compact"
+          v-model="storeDarlehen.Name"
+        />
+        <div v-show="!storeApp.edit_mode">{{ storeDarlehen.Name }}</div>
+
         <div class="heading">Darlehenssumme</div>
 
-        <div>
+        <div v-show="!storeApp.edit_mode">
           <ValueCurrency :value="storeDarlehen.Darlehenssumme" />
         </div>
+        <v-number-input
+          v-show="storeApp.edit_mode"
+          class="input"
+          control-variant="hidden"
+          label="Darlehenssume"
+          :hide-details="true"
+          :inset="false"
+          variant="outlined"
+          density="compact"
+          v-model="storeDarlehen.Darlehenssumme"
+          suffix="€"
+        />
+
         <div class="heading">Zinssatz</div>
-        <div><ValuePercent :value="storeDarlehen.Zinssatz" /></div>
+        <div v-show="!storeApp.edit_mode">
+          <ValuePercent :value="storeDarlehen.Zinssatz" />
+        </div>
+        <v-number-input
+          v-show="storeApp.edit_mode"
+          class="input"
+          :reverse="false"
+          controlVariant="split"
+          label="Zinssatz"
+          :hide-details="true"
+          :hideInput="false"
+          :inset="false"
+          variant="outlined"
+          :min="0"
+          :step="0.005"
+          :precision="5"
+          density="compact"
+          v-model="storeDarlehen.Zinssatz"
+          suffix="%"
+        />
+
         <div class="heading">Tilgungssatz</div>
-        <div><ValuePercent :value="storeDarlehen.Tilgungssatz" /></div>
+        <div v-show="!storeApp.edit_mode">
+          <ValuePercent :value="storeDarlehen.Tilgungssatz" />
+        </div>
+        <v-number-input
+          v-show="storeApp.edit_mode"
+          class="input"
+          :reverse="false"
+          controlVariant="split"
+          label="Tilgungsatz"
+          :hideInput="false"
+          :hide-details="true"
+          :inset="false"
+          variant="outlined"
+          :min="0"
+          :step="0.005"
+          :precision="5"
+          density="compact"
+          v-model="storeDarlehen.Tilgungssatz"
+          suffix="%"
+        />
+
         <div class="heading">Bereitstellung</div>
+
+        <v-number-input
+          v-show="storeApp.edit_mode"
+          class="input"
+          control-variant="stacked"
+          label="Bereitstellung"
+          :hide-details="true"
+          :inset="false"
+          variant="outlined"
+          density="compact"
+          v-model="storeDarlehen.Beginn"
+          suffix="Monate"
+          :min="0"
+        />
         <div>{{ textMonatLangJahr(storeDarlehen.Beginn) }}</div>
+
         <div class="heading">Laufzeit</div>
+        <v-number-input
+          v-show="storeApp.edit_mode"
+          class="input"
+          control-variant="stacked"
+          label="Laufzeit"
+          :hide-details="true"
+          :inset="false"
+          variant="outlined"
+          density="compact"
+          v-model="storeDarlehen.Laufzeit"
+          suffix="Monate"
+          :min="1"
+        />
+
         <div>
-          {{ textZeitspanne(storeDarlehen.Laufzeit) }}
-          ({{
-            textMonatLangJahr(storeDarlehen.Beginn + storeDarlehen.Laufzeit)
-          }})
-        </div>
-      </div>
-
-      <div v-else style="margin-top: 1em">
-        <div>
-          <v-number-input
-            control-variant="hidden"
-            label="Darlehenssume"
-            :hide-details="true"
-            :inset="false"
-            variant="outlined"
-            density="compact"
-            v-model="storeDarlehen.Darlehenssumme"
-            suffix="€"
-          />
-
-          <v-number-input
-            style="margin-top: 1em"
-            :reverse="false"
-            controlVariant="split"
-            label="Zinssatz"
-            :hideInput="false"
-            :inset="false"
-            variant="outlined"
-            size="small"
-            :min="0"
-            :step="0.005"
-            :precision="5"
-            density="compact"
-            v-model="storeDarlehen.Zinssatz"
-            suffix="%"
-          />
-          <v-number-input
-            style="margin-top: 0em"
-            :reverse="false"
-            controlVariant="split"
-            label="Tilgungsatz"
-            :hideInput="false"
-            :inset="false"
-            variant="outlined"
-            size="small"
-            :min="0"
-            :step="0.005"
-            :precision="5"
-            density="compact"
-            v-model="storeDarlehen.Tilgungssatz"
-            suffix="%"
-          />
-        </div>
-      </div>
-      <hr />
-
-      <div class="table">
-        <div>Darlehenssumme</div>
-        <div class="col-span-2">
-          <ConfirmInput
-            v-model="storeDarlehen.Darlehenssumme"
-            placeholder="Darlehenssumme"
-            type="number"
-            unit="€"
-          >
-            <ValueCurrency :value="storeDarlehen.Darlehenssumme" />
-          </ConfirmInput>
-        </div>
-
-        <div>Zinssatz</div>
-        <div class="col-span-2">
-          <ConfirmInput v-model="storeDarlehen.Zinssatz" type="number" unit="%">
-            <ValuePercent :value="storeDarlehen.Zinssatz" />
-          </ConfirmInput>
-        </div>
-
-        <div>Tilgungssatz</div>
-        <div class="col-span-2">
-          <ConfirmInput
-            v-model="storeDarlehen.Tilgungssatz"
-            type="number"
-            unit="%"
-          >
-            <ValuePercent :value="storeDarlehen.Tilgungssatz" />
-          </ConfirmInput>
-        </div>
-
-        <div>Bereitstellung</div>
-        <div class="col-span-2">
-          <ConfirmInput
-            type="number"
-            v-model="storeDarlehen.Beginn"
-            unit="Monate"
-          >
-            {{ textMonatLangJahr(storeDarlehen.Beginn) }}
-          </ConfirmInput>
-        </div>
-
-        <div>Laufzeit</div>
-        <div class="col-span-2">
-          <ConfirmInput
-            type="number"
-            v-model="storeDarlehen.Laufzeit"
-            unit="Monate"
-          >
-            {{ textZeitspanne(storeDarlehen.Laufzeit) }}
-          </ConfirmInput>
+          {{ textZeitspanne(storeDarlehen.Laufzeit) }}<br />
+          {{ textMonatLangJahr(storeDarlehen.Beginn + storeDarlehen.Laufzeit) }}
         </div>
       </div>
     </v-container>
@@ -156,6 +145,10 @@ const storeApp = useAppStore();
 </template>
 
 <style scoped>
+.input {
+  margin-top: 0.5em;
+}
+
 .headline {
   font-size: 16pt;
   font-weight: bold;
