@@ -34,23 +34,4 @@ const storeDarlehen = useDarlehenStore();
   </div>
 </template>
 
-<style scoped>
-.button {
-  padding: 1em;
-  width: 100%;
-}
-.button.selected {
-  border: 3px solid #f00;
-}
-.header {
-  font-size: 48pt;
-  font-weight: 200;
-  color: #222;
-  border-bottom: 2px solid #222;
-  line-height: 1;
-}
-.version {
-  margin-bottom: 0.5em;
-  padding-bottom: 0.15em;
-}
-</style>
+<style scoped></style>

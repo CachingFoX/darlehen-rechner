@@ -34,37 +34,35 @@ const iconItems = [
 </script>
 
 <template>
-  <v-app-bar title="Annuitätendarlehen Rechner">
-    <v-btn
-      v-for="(item, index) in iconItems"
-      :key="index"
-      @click="item.action"
-      :icon="item.icon"
-      variant="text"
-      :aria-label="item.label"
-    />
+  <v-btn
+    v-for="(item, index) in iconItems"
+    :key="index"
+    @click="item.action"
+    :icon="item.icon"
+    variant="text"
+    :aria-label="item.label"
+  />
 
-    <v-menu location="bottom end">
-      <template #activator="{ props }">
-        <v-btn
-          icon="mdi-dots-vertical"
-          variant="text"
-          aria-label="Weitere Optionen"
-          v-bind="props"
-        />
-      </template>
+  <v-menu location="bottom end">
+    <template #activator="{ props }">
+      <v-btn
+        icon="mdi-dots-vertical"
+        variant="text"
+        aria-label="Weitere Optionen"
+        v-bind="props"
+      />
+    </template>
 
-      <v-list>
-        <v-list-item
-          v-for="(item, index) in menuItems"
-          :key="index"
-          @click="item.action"
-        >
-          <v-list-item-title>{{ item.title }}</v-list-item-title>
-        </v-list-item>
-      </v-list>
-    </v-menu>
-  </v-app-bar>
+    <v-list>
+      <v-list-item
+        v-for="(item, index) in menuItems"
+        :key="index"
+        @click="item.action"
+      >
+        <v-list-item-title>{{ item.title }}</v-list-item-title>
+      </v-list-item>
+    </v-list>
+  </v-menu>
 </template>
 
 <style scoped></style>

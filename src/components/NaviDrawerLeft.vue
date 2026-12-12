@@ -15,45 +15,13 @@ const selected_tilgungsplan = computed(
 </script>
 
 <template>
-  <v-navigation-drawer>
-    <v-container>
-      <DarlehenInfo />
+  <v-container>
+    <DarlehenInfo />
 
-      <v-divider style="margin-top: 2em; margin-bottom: 2em"></v-divider>
+    <v-divider style="margin-top: 2em; margin-bottom: 2em"></v-divider>
 
-      <TilgungsDetails :tilgungsplan="selected_tilgungsplan" />
-    </v-container>
-
-    <template v-slot:append>
-      <div
-        class="pa-3 text-caption text-medium-emphasis"
-        style="text-align: center; font-size: 9pt"
-      >
-        Version
-        <a
-          class="monospace"
-          :href="
-            'https://github.com/CachingFoX/darlehen-rechner/releases/tag/' +
-            storeApp.version
-          "
-          >{{ storeApp.version }}</a
-        >
-        Commit
-        <a
-          class="monospace"
-          :href="
-            'https://github.com/CachingFoX/darlehen-rechner/commit/' +
-            storeApp.commit
-          "
-          >{{ storeApp.commit }}</a
-        >
-      </div>
-    </template>
-  </v-navigation-drawer>
+    <TilgungsDetails :tilgungsplan="selected_tilgungsplan" />
+  </v-container>
 </template>
 
-<style scoped>
-a {
-  text-decoration: none;
-}
-</style>
+<style scoped></style>

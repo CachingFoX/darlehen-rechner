@@ -138,7 +138,7 @@ const sondertilgung_del_disabled = (index: number): boolean => {
 </script>
 
 <template>
-  <table class="table" style="width: 1200px">
+  <table class="table">
     <thead>
       <tr>
         <th class="left">Monat</th>
