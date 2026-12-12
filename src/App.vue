@@ -2,7 +2,6 @@
 import AppBar from "@/components/AppBar.vue";
 import MainArea from "@/components/MainArea.vue";
 import NaviDrawerLeft from "@/components/NaviDrawerLeft.vue";
-import NaviDrawerRight from "@/components/NaviDrawerRight.vue";
 
 import { useAppStore } from "@/stores/app.ts";
 import { useDarlehenStore } from "@/stores/darlehen";
@@ -15,7 +14,6 @@ const storeDarlehen = useDarlehenStore();
     <AppBar />
 
     <NaviDrawerLeft />
-    <NaviDrawerRight :tilgungsplaene="storeDarlehen.xplaene" />
 
     <v-main class="d-flex align-center justify-center main">
       <MainArea />

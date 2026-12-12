@@ -6,7 +6,6 @@ import { useDarlehenStore } from "../stores/darlehen.ts";
 import { textMonatLangJahr, textZeitspanne } from "../utils/time.ts";
 
 const props = defineProps({
-  plan: { type: Object, default: null },
   tilgungsplan: { type: Object, default: null },
 });
 
@@ -31,9 +30,7 @@ const darlehn_prozent = computed(() => {
 </script>
 
 <template>
-  <div style="margin-top: 1em">
-    <h3>{{ props.tilgungsplan.daten.Id }}</h3>
-
+  <div>
     <div>
       <div class="heading">Letzte Rate</div>
       <div>
