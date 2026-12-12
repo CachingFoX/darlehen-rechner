@@ -3,7 +3,7 @@ name: Build und Deploy auf GitHub Pages
 on:
   # Wird ausgeführt, wenn etwas auf main landet (z. B. durch einen gemergten Pull Request)
   push:
-    # branches: [main]
+    branches: [main]
     tags: ["v*"]
   # Manueller Start von einem beliebigen Branch (Actions-Tab -> "Run workflow")
   workflow_dispatch:

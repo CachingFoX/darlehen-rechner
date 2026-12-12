@@ -9,17 +9,7 @@ const storeApp = useAppStore();
     class="pa-3 text-caption text-medium-emphasis"
     style="text-align: center; font-size: 9pt"
   >
-    Version
-    <a
-      class="monospace"
-      target="_blank"
-      :href="
-        'https://github.com/CachingFoX/darlehen-rechner/releases/tag/' +
-        storeApp.version
-      "
-      >{{ storeApp.version }}</a
-    >
-    &nbsp; Commit
+    Commit
     <a
       class="monospace"
       target="_blank"
