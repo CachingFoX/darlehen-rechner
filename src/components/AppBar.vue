@@ -6,10 +6,13 @@ import { uploadDarlehenDaten } from "../utils/upload.ts";
 const storeApp = useAppStore();
 
 const menuItems = [
+  { title: "Über...", action: () => (storeApp.show_dialog = true) },
+  /*
   { title: "CSV Export", action: () => console.log("Einstellungen") },
   { title: "Löschen", action: () => console.log("Einstellungen") },
   { title: "Einstellungen", action: () => console.log("Einstellungen") },
   { title: "Hilfe", action: () => console.log("Hilfe") },
+   */
 ];
 
 const iconItems = [

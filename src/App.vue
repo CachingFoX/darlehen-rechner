@@ -1,10 +1,15 @@
 <script setup lang="ts">
+import { onMounted } from "vue";
 import AppBar from "@/components/AppBar.vue";
 import MainArea from "@/components/MainArea.vue";
 import NaviDrawerLeft from "@/components/NaviDrawerLeft.vue";
 import VersionInfo from "@/components/VersionInfo.vue";
 
 import { useGoTo } from "vuetify";
+
+import { useAppStore } from "@/stores/app.ts";
+
+const storeApp = useAppStore();
 
 const goTo = useGoTo();
 
@@ -27,10 +32,17 @@ const scrollToCurrentMonth = () => {
     inline: "nearest",
   });
 };
+
+onMounted(() => {
+  if (storeApp.latest_commit_hash != storeApp.commit) {
+    storeApp.show_dialog = true;
+    storeApp.latest_commit_hash = storeApp.commit;
+  }
+});
 </script>
 
 <template>
-  <v-app xclass="rounded rounded-md">
+  <v-app class="rounded rounded-md">
     <v-app-bar title="Annuitätendarlehen Rechner">
       <AppBar />
     </v-app-bar>
@@ -52,6 +64,32 @@ const scrollToCurrentMonth = () => {
       <v-fab icon="mdi-arrow-down" @click="scrollToBottom" />
     </div>
   </v-app>
+
+  <v-dialog max-width="500" v-model="storeApp.show_dialog">
+    <template v-slot:activator="{ props: activatorProps }">
+      <v-btn
+        v-bind="activatorProps"
+        color="surface-variant"
+        text="Open Dialog"
+        variant="flat"
+      ></v-btn>
+    </template>
+
+    <template v-slot:default="{ isActive }">
+      <v-card title="Dialog">
+        <v-card-text> A new version is available. </v-card-text>
+
+        <v-card-actions>
+          <v-spacer></v-spacer>
+
+          <v-btn
+            text="Close Dialog"
+            @click="storeApp.show_dialog = false"
+          ></v-btn>
+        </v-card-actions>
+      </v-card>
+    </template>
+  </v-dialog>
 </template>
 
 <style scoped>
