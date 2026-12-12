@@ -1,62 +1,53 @@
 <script setup lang="ts">
-import { ref, computed } from "vue";
-import OverviewTable from "./components/OverviewTable.vue";
-import MonthlyTable from "./components/MonthlyTable.vue";
-import DownUpload from "./components/DownUpload.vue";
+import AppBar from "@/components/AppBar.vue";
+import MainArea from "@/components/MainArea.vue";
+import NaviDrawerLeft from "@/components/NaviDrawerLeft.vue";
+import NaviDrawerRight from "@/components/NaviDrawerRight.vue";
 
-import { useBaseKreditStore, useRealKreditStore } from "./stores/kredit.ts";
-import { useAppStore } from "./stores/app.ts";
+import { useAppStore } from "@/stores/app.ts";
+import { useDarlehenStore } from "@/stores/darlehen";
 
 const storeApp = useAppStore();
+const storeDarlehen = useDarlehenStore();
 
-const plaene = [useBaseKreditStore(), useRealKreditStore()];
-const plan = computed(() => plaene[storeApp.plan_index]);
 const version = __APP_VERSION__;
 const commit = __COMMIT_HASH__;
 </script>
 
 <template>
-  <div class="header">Annuitätendarlehen Rechner</div>
+  <v-app class="rounded rounded-md">
+    <AppBar />
 
-  <div class="version">
-    Version:
-    <a
-      :href="
-        'https://github.com/CachingFoX/darlehen-rechner/releases/tag/' + version
-      "
-      >{{ version }}</a
-    >
-    Hash:
-    <a
-      :href="'https://github.com/CachingFoX/darlehen-rechner/commit/' + commit"
-      >{{ commit }}</a
-    >
-  </div>
+    <NaviDrawerLeft :saving="0.0" />
+    <NaviDrawerRight :tilgungsplaene="storeDarlehen.xplaene" />
 
-  <div style="margin-bottom: 1em; display: flex; gap: 1em">
-    <DownUpload style="width: 67%" />
-    <button
-      style="width: 33%"
-      class="button"
-      @click="storeApp.edit_mode = !storeApp.edit_mode"
+    <v-main
+      class="d-flex align-center justify-center"
+      style="padding: 1em; margin-top: 3em; border: 0"
     >
-      Edit {{ storeApp.edit_mode ? "deaktivieren" : "aktivieren" }}
-    </button>
-  </div>
+      <MainArea />
+    </v-main>
 
-  <OverviewTable :plan-origin="plaene[0]" :plan-current="plan" />
-
-  <div style="margin-bottom: 1em; display: flex; gap: 1em">
-    <button
-      v-for="(plan, index) in plaene"
-      class="button"
-      :class="{ selected: storeApp.plan_index == index }"
-      @click="storeApp.plan_index = index"
-    >
-      {{ plan.id }}
-    </button>
-  </div>
-  <MonthlyTable :plan="plan" />
+    <v-footer color="surface-light" name="footer" app>
+      <child>
+        Version:
+        <a
+          :href="
+            'https://github.com/CachingFoX/darlehen-rechner/releases/tag/' +
+            version
+          "
+          >{{ version }}</a
+        >
+        Hash:
+        <a
+          :href="
+            'https://github.com/CachingFoX/darlehen-rechner/commit/' + commit
+          "
+          >{{ commit }}</a
+        >
+      </child>
+    </v-footer>
+  </v-app>
 </template>
 
 <style scoped>
