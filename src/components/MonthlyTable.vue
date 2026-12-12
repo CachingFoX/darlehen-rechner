@@ -143,6 +143,7 @@ const sondertilgung_del_disabled = (index: number): boolean => {
       <tr>
         <th class="left">Monat</th>
         <th class="right">Kontostand</th>
+        <th class="right">Tilgungrate</th>
         <th class="right">Tilgung</th>
         <th class="right">Zinsen</th>
         <th class="right">Rate</th>
@@ -210,6 +211,9 @@ const sondertilgung_del_disabled = (index: number): boolean => {
                 :disabled="tilgung_xxx_disabled(Number(index))"
               ></v-btn>
             </v-btn-group>
+          </td>
+          <td class="right">
+            <ValueCurrency :value="rate.rate - rate.zins" class="monospace" />
           </td>
           <td class="right">
             <ValueCurrency :value="rate.zins * -1" class="monospace" />
