@@ -179,8 +179,14 @@ const aktueller_monat = aktueller_monat_absolute();
         </tr>
 
         <tr
+          :id="
+            rate.monat_absolute == aktueller_monat
+              ? 'RowCurrentMonth'
+              : undefined
+          "
           :class="{
             'current-month': rate.monat_absolute == aktueller_monat,
+            past: rate.monat_absolute < aktueller_monat,
           }"
         >
           <td class="left">
@@ -318,6 +324,11 @@ tr th {
   font-weight: bold;
   font-size: 13pt;
   border-bottom: 2px solid #000;
+}
+
+tr.past td {
+  background-color: lightgray;
+  color: #888;
 }
 
 tr.current-month td {
