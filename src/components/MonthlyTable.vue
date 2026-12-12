@@ -2,7 +2,9 @@
 import { ref, computed, watch } from "vue";
 import ValueCurrency from "./ValueCurrency.vue";
 import ValuePercent from "./ValuePercent.vue";
-import { textMonatLang } from "../utils/time.ts";
+import ValueUnit from "./ValueUnit.vue";
+
+import { textMonatLang, textMonatKurz } from "../utils/time.ts";
 import { useDarlehenStore } from "../stores/darlehen.ts";
 import { useAppStore } from "../stores/app.ts";
 
@@ -58,6 +60,13 @@ const tilgung_xxx_disabled = (index: number): boolean => {
 };
 
 const zinstage = (index: number) => {
+  if (index in props.tilgungsplan.daten.Zinstage) {
+    return props.tilgungsplan.daten.Zinstage[index] + " Tage";
+  }
+  return "30 Tage";
+};
+
+const zinstage2 = (index: number) => {
   if (index in props.tilgungsplan.daten.Zinstage) {
     return props.tilgungsplan.daten.Zinstage[index] + " Tage";
   }
@@ -159,88 +168,83 @@ const sondertilgung_del_disabled = (index: number): boolean => {
           v-if="rate.monat_relative == storeDarlehen.Laufzeit"
           class="subheader"
         >
-          <td>Ende der Zinsbindung</td>
+          <td colspan="1000">Ende der Zinsbindung</td>
         </tr>
 
         <tr>
           <td class="left">
+            <!--
             {{ Math.floor(rate.monat_absolute / 12) }}
             {{ textMonatLang(rate.monat_absolute % 12) }}
+             -->
+            {{ textMonatKurz(rate.monat_absolute % 12) }}
           </td>
           <td class="right">
             <ValueCurrency :value="rate.darlehen * -1" class="monospace" />
           </td>
           <td class="right">
-            <ValuePercent :value="rate.tilgung" class="monospace" />
+            <ValuePercent :value="rate.tilgung" class="monospace pr-3" />
 
-            <button
+            <v-btn-group
+              variant="outlined"
+              divided
+              size="small"
               v-show="storeApp.edit_mode"
-              class="btngroup"
-              @click="tilgung_dec(Number(index))"
             >
-              -
-            </button>
-            <button
-              v-show="storeApp.edit_mode"
-              class="btngroup"
-              @click="tilgung_inc(Number(index))"
-            >
-              +
-            </button>
-            <button
-              v-show="storeApp.edit_mode"
-              class="btngroup"
-              @click="tilgung_del(Number(index))"
-              :disabled="tilgung_del_disabled(Number(index))"
-            >
-              ✕
-            </button>
-            <button
-              v-show="storeApp.edit_mode"
-              class="btngroup"
-              @click="tilgung_xxx(Number(index))"
-              :disabled="tilgung_xxx_disabled(Number(index))"
-            >
-              ↓
-            </button>
+              <v-btn
+                icon="mdi-minus"
+                @click="tilgung_dec(Number(index))"
+              ></v-btn>
+              <v-btn
+                icon="mdi-plus"
+                @click="tilgung_inc(Number(index))"
+              ></v-btn>
+              <v-btn
+                icon="mdi-trash-can-outline"
+                @click="tilgung_del(Number(index))"
+                :disabled="tilgung_del_disabled(Number(index))"
+              ></v-btn>
+              <v-btn
+                icon="mdi-transfer-down"
+                @click="tilgung_xxx(Number(index))"
+                :disabled="tilgung_xxx_disabled(Number(index))"
+              ></v-btn>
+            </v-btn-group>
           </td>
           <td class="right">
             <ValueCurrency :value="rate.zins * -1" class="monospace" />
-            <span v-show="storeApp.edit_mode">{{
+
+            <span class="pl-4 pr-2" v-show="storeApp.edit_mode">{{
               zinstage(Number(index))
             }}</span>
-            <button
+
+            <v-btn-group
+              variant="outlined"
+              divided
+              size="small"
               v-show="storeApp.edit_mode"
-              class="btngroup"
-              @click="zinstage_dec(Number(index))"
-              :disabled="zinstage_dec_disabled(Number(index))"
             >
-              -
-            </button>
-            <button
-              v-show="storeApp.edit_mode"
-              class="btngroup"
-              @click="zinstage_inc(Number(index))"
-              :disabled="zinstage_inc_disabled(Number(index))"
-            >
-              +
-            </button>
-            <button
-              v-show="storeApp.edit_mode"
-              class="btngroup"
-              @click="zinstage_zero(Number(index))"
-              :disabled="zinstage_zero_disabled(Number(index))"
-            >
-              0
-            </button>
-            <button
-              v-show="storeApp.edit_mode"
-              class="btngroup"
-              @click="zinstage_del(Number(index))"
-              :disabled="zinstage_del_disabled(Number(index))"
-            >
-              ✕
-            </button>
+              <v-btn
+                icon="mdi-minus"
+                @click="zinstage_dec(Number(index))"
+                :disabled="zinstage_dec_disabled(Number(index))"
+              ></v-btn>
+              <v-btn
+                icon="mdi-plus"
+                @click="zinstage_inc(Number(index))"
+                :disabled="zinstage_inc_disabled(Number(index))"
+              ></v-btn>
+              <v-btn
+                icon="mdi-numeric-0-circle-outline"
+                @click="zinstage_zero(Number(index))"
+                :disabled="zinstage_zero_disabled(Number(index))"
+              ></v-btn>
+              <v-btn
+                icon="mdi-trash-can-outline"
+                @click="zinstage_del(Number(index))"
+                :disabled="zinstage_del_disabled(Number(index))"
+              ></v-btn>
+            </v-btn-group>
           </td>
           <td class="right">
             <ValueCurrency :value="rate.rate" class="monospace" />
@@ -250,21 +254,35 @@ const sondertilgung_del_disabled = (index: number): boolean => {
               :value="rate.sondertilgung"
               :zero="false"
               class="monospace"
+              v-show="!storeApp.edit_mode"
             />
-
-            <input
-              v-show="storeApp.edit_mode"
-              v-model="props.tilgungsplan.daten.Sondertilgungen[Number(index)]"
-              type="number"
-            />
-            <button
-              v-show="storeApp.edit_mode"
-              class="btngroup"
-              @click="sondertilgung_del(Number(index))"
-              :disabled="sondertilgung_del_disabled(Number(index))"
-            >
-              ✕
-            </button>
+            <div class="d-flex align-start" v-show="storeApp.edit_mode">
+              <v-number-input
+                v-show="storeApp.edit_mode"
+                class="input pl-3"
+                control-variant="hidden"
+                :hide-details="true"
+                variant="outlined"
+                density="compact"
+                v-model="
+                  props.tilgungsplan.daten.Sondertilgungen[Number(index)]
+                "
+                suffix="€"
+                rounded="s-lg e-0"
+              />
+              <v-btn-group
+                variant="outlined"
+                density="compact"
+                rounded="s-0 e-lg"
+                style="height: 40px"
+              >
+                <v-btn
+                  icon="mdi-trash-can-outline"
+                  @click="sondertilgung_del(Number(index))"
+                  :disabled="sondertilgung_del_disabled(Number(index))"
+                ></v-btn>
+              </v-btn-group>
+            </div>
           </td>
           <td class="body right">
             <ValueCurrency :value="rate.zins_total" class="monospace" />
