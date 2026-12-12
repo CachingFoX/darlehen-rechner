@@ -1,20 +1,14 @@
 <script setup lang="ts">
-import { computed } from "vue";
-import MonthlyTable from "./components/MonthlyTable.vue";
+import AppBar from "@/components/AppBar.vue";
+import MainArea from "@/components/MainArea.vue";
+import NaviDrawerLeft from "@/components/NaviDrawerLeft.vue";
+import NaviDrawerRight from "@/components/NaviDrawerRight.vue";
 
-import NaviDrawerLeft from "./components/NaviDrawerLeft.vue";
-import NaviDrawerRight from "./components/NaviDrawerRight.vue";
-import AppBar from "./components/AppBar.vue";
-
-import { useAppStore } from "./stores/app.ts";
+import { useAppStore } from "@/stores/app.ts";
 import { useDarlehenStore } from "@/stores/darlehen";
 
 const storeApp = useAppStore();
 const storeDarlehen = useDarlehenStore();
-
-const selected_tilgungsplan = computed(
-  () => storeDarlehen.xplaene[storeApp.plan_index],
-);
 
 const version = __APP_VERSION__;
 const commit = __COMMIT_HASH__;
@@ -31,22 +25,7 @@ const commit = __COMMIT_HASH__;
       class="d-flex align-center justify-center"
       style="padding: 1em; margin-top: 3em; border: 0"
     >
-      <div>
-        <div style="margin-bottom: 1em; display: flex; gap: 1em">
-          <button
-            v-for="(plan, index) in storeDarlehen.xplaene"
-            class="button"
-            :class="{ selected: storeApp.plan_index == index }"
-            @click="storeApp.plan_index = index"
-          >
-            {{ plan.daten.Id }}
-          </button>
-        </div>
-        <MonthlyTable :tilgungsplan="selected_tilgungsplan" />
-        <!--
-        <hr style="margin-top: 5em; margin-bottom: 5em" />
-        <MonthlyTableOld :plan="plan" />-->
-      </div>
+      <MainArea />
     </v-main>
 
     <v-footer color="surface-light" name="footer" app>
