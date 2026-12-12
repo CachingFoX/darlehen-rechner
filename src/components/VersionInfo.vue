@@ -12,6 +12,7 @@ const storeApp = useAppStore();
     Version
     <a
       class="monospace"
+      target="_blank"
       :href="
         'https://github.com/CachingFoX/darlehen-rechner/releases/tag/' +
         storeApp.version
@@ -21,6 +22,7 @@ const storeApp = useAppStore();
     &nbsp; Commit
     <a
       class="monospace"
+      target="_blank"
       :href="
         'https://github.com/CachingFoX/darlehen-rechner/commit/' +
         storeApp.commit
