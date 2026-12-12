@@ -58,3 +58,8 @@ export function textMonatKurzJahr(month: number) {
 export function textMonatLangJahr(month: number) {
   return monatname_lang[month % 12] + " " + String(Math.floor(month / 12));
 }
+
+export function aktueller_monat_absolute(): number {
+  const heute = new Date();
+  return heute.getFullYear() * 12 + heute.getMonth();
+}

@@ -4,7 +4,11 @@ import ValueCurrency from "./ValueCurrency.vue";
 import ValuePercent from "./ValuePercent.vue";
 import ValueUnit from "./ValueUnit.vue";
 
-import { textMonatLang, textMonatKurz } from "../utils/time.ts";
+import {
+  textMonatLang,
+  textMonatKurz,
+  aktueller_monat_absolute,
+} from "../utils/time.ts";
 import { useDarlehenStore } from "../stores/darlehen.ts";
 import { useAppStore } from "../stores/app.ts";
 
@@ -135,6 +139,8 @@ const sondertilgung_del = (index: number) => {
 const sondertilgung_del_disabled = (index: number): boolean => {
   return index in props.tilgungsplan.daten.Sondertilgungen ? enable : disable;
 };
+
+const aktueller_monat = aktueller_monat_absolute();
 </script>
 
 <template>
@@ -172,7 +178,11 @@ const sondertilgung_del_disabled = (index: number): boolean => {
           <td colspan="1000">Ende der Zinsbindung</td>
         </tr>
 
-        <tr>
+        <tr
+          :class="{
+            'current-month': rate.monat_absolute == aktueller_monat,
+          }"
+        >
           <td class="left">
             <!--
             {{ Math.floor(rate.monat_absolute / 12) }}
@@ -310,8 +320,25 @@ tr th {
   border-bottom: 2px solid #000;
 }
 
-tr.subheader td {
+tr.current-month td {
   font-weight: bold;
+  font-size: 13pt;
+  border-top: 2px solid #000;
+  border-bottom: 2px solid #000;
+  padding: 5px;
+}
+
+tr.current-month td:first-child {
+  border-left: 2px solid #000;
+}
+tr.current-month td:last-child {
+  border-right: 2px solid #000;
+}
+
+tr.subheader td {
+  padding-top: 1em;
+  font-weight: bold;
+  font-size: 13pt;
   border-bottom: 1px solid #000;
 }
 
@@ -331,6 +358,4 @@ tr.subheader td {
   border-top-right-radius: 4px;
   border-bottom-right-radius: 4px;
 }
-
-/* ---------------------------------------- */
 </style>
