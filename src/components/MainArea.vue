@@ -26,7 +26,10 @@ const storeDarlehen = useDarlehenStore();
           :key="index"
         >
           <v-sheet class="pa-8">
-            <MonthlyTable :tilgungsplan="plan" />
+            <MonthlyTable
+              :tilgungsplan="plan"
+              v-if="storeApp.plan_index == index"
+            />
           </v-sheet>
         </v-tabs-window-item>
       </v-tabs-window>
