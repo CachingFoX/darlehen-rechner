@@ -350,7 +350,7 @@ tr.subheader td {
   padding-top: 1em;
   font-weight: bold;
   font-size: 13pt;
-  border-bottom: 1px solid #000;
+  border-bottom: 1px solid #ccc;
 }
 
 .btngroup {
