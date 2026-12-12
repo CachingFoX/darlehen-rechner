@@ -7,7 +7,10 @@ export const useAppStore = defineStore(
     const edit_mode = ref(false);
     const plan_index = ref(0);
 
-    return { edit_mode, plan_index };
+    const version = computed(() => __APP_VERSION__);
+    const commit = computed(() => __COMMIT_HASH__);
+
+    return { edit_mode, plan_index, version, commit };
   },
   {
     persist: {
