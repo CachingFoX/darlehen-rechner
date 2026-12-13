@@ -79,9 +79,12 @@ onMounted(() => {
       <v-card title="A new version is available">
         <v-card-text>
           <p><b>2026-12-13</b></p>
-          <b>[BUGFIX]</b> Tilgungssatz von 0% wird nun korrekt behandelt. Bei
-          einem Tilgungssatzes von unter 0,5% werden nur die Monate bis zum Ende
-          der Zinsbindung berechnet.
+          <b>[IMPROVE]</b> Bei Tilgungssatz und Zinssatz können nun die
+          Prozenzwerte direkt bearbeitet werden. <br />
+          <b>[BUGFIX]</b>
+          Tilgungssatz von 0% wird nun korrekt behandelt. Bei einem
+          Tilgungssatzes von unter 0,5% werden nur die Monate bis zum Ende der
+          Zinsbindung berechnet.
         </v-card-text>
 
         <v-card-actions>

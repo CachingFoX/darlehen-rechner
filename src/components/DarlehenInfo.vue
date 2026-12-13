@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref, computed } from "vue";
 import ValueCurrency from "@/components/ValueCurrency.vue";
 import ValuePercent from "@/components/ValuePercent.vue";
 
@@ -8,6 +9,24 @@ import { useDarlehenStore } from "@/stores/darlehen.ts";
 
 const storeDarlehen = useDarlehenStore();
 const storeApp = useAppStore();
+
+const tilgungssatz = computed({
+  get() {
+    return storeDarlehen.Tilgungssatz * 100;
+  },
+  set(newValue) {
+    storeDarlehen.Tilgungssatz = isNaN(newValue) ? 0 : newValue / 100;
+  },
+});
+
+const zinssatz = computed({
+  get() {
+    return storeDarlehen.Zinssatz * 100;
+  },
+  set(newValue) {
+    storeDarlehen.Zinssatz = isNaN(newValue) ? 0 : newValue / 100;
+  },
+});
 </script>
 
 <template>
@@ -59,10 +78,10 @@ const storeApp = useAppStore();
       :inset="false"
       variant="outlined"
       :min="0"
-      :step="0.005"
-      :precision="5"
+      :step="0.1"
+      :precision="3"
       density="compact"
-      v-model="storeDarlehen.Zinssatz"
+      v-model="zinssatz"
       suffix="%"
     />
 
@@ -81,10 +100,10 @@ const storeApp = useAppStore();
       :inset="false"
       variant="outlined"
       :min="0"
-      :step="0.005"
-      :precision="5"
+      :step="0.1"
+      :precision="3"
       density="compact"
-      v-model="storeDarlehen.Tilgungssatz"
+      v-model="tilgungssatz"
       suffix="%"
     />
 
