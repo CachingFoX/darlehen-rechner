@@ -76,8 +76,13 @@ onMounted(() => {
     </template>
 
     <template v-slot:default="{ isActive }">
-      <v-card title="Dialog">
-        <v-card-text> A new version is available. </v-card-text>
+      <v-card title="A new version is available">
+        <v-card-text>
+          <p><b>2026-12-13</b></p>
+          <b>[BUGFIX]</b> Tilgungssatz von 0% wird nun korrekt behandelt. Bei
+          einem Tilgungssatzes von unter 0,5% werden nur die Monate bis zum Ende
+          der Zinsbindung berechnet.
+        </v-card-text>
 
         <v-card-actions>
           <v-spacer></v-spacer>
