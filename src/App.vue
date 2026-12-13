@@ -52,7 +52,7 @@ onMounted(() => {
       <template v-slot:append><VersionInfo /></template>
     </v-navigation-drawer>
 
-    <v-main class="d-flex align-center justify-center">
+    <v-main class="d-flex justify-center">
       <v-container>
         <MainArea />
       </v-container>

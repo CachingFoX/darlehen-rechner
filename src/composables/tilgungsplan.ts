@@ -97,6 +97,13 @@ export function useTilgungsplan(daten: MaybeRefOrGetter<TilgungsplanDaten>) {
       });
 
       index++;
+
+      if (
+        storeDarlehen.Tilgungssatz < 0.005 &&
+        index >= storeDarlehen.Laufzeit
+      ) {
+        break;
+      }
     }
     return result;
   });

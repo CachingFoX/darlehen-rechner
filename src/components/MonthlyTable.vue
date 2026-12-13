@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref, computed, watch } from "vue";
+import { ref, computed, watch, onBeforeMount } from "vue";
 import ValueCurrency from "./ValueCurrency.vue";
 import ValuePercent from "./ValuePercent.vue";
 import ValueUnit from "./ValueUnit.vue";
+import { useTilgungsplan } from "@/composables/tilgungsplan.ts";
 
 import {
   textMonatLang,
@@ -18,6 +19,17 @@ const props = defineProps({
   tilgungsplan: { type: Object, default: null },
   daten: { type: Object, default: null },
 });
+
+watch(
+  () => props.tilgungsplan,
+  (neueDaten, alteDaten) => {
+    console.log("Daten wurden geändert:", neueDaten);
+  },
+  {
+    deep: true, // Optional: reagiert auch, wenn sich Inhalte innerhalb des Arrays/Objekts ändern
+    immediate: true, // Optional: läuft auch direkt einmal beim Initialisieren der Komponente
+  },
+);
 
 const enable = false;
 const disable = true;
@@ -172,13 +184,6 @@ const aktueller_monat = aktueller_monat_absolute();
         </tr>
 
         <tr
-          v-if="rate.monat_relative == storeDarlehen.Laufzeit"
-          class="subheader"
-        >
-          <td colspan="1000">Ende der Zinsbindung</td>
-        </tr>
-
-        <tr
           :id="
             rate.monat_absolute == aktueller_monat
               ? 'RowCurrentMonth'
@@ -308,6 +313,15 @@ const aktueller_monat = aktueller_monat_absolute();
             <ValueCurrency :value="rate.zins_total" class="monospace" />
           </td>
         </tr>
+
+        <tr
+          v-if="rate.monat_relative == storeDarlehen.Laufzeit - 1"
+          class="subheader2"
+        >
+          <td colspan="1000" style="text-align: center">
+            <div style="background-color: #ddd">Ende der Zinsbindung</div>
+          </td>
+        </tr>
       </template>
     </tbody>
   </table>
@@ -351,6 +365,13 @@ tr.subheader td {
   font-weight: bold;
   font-size: 13pt;
   border-bottom: 1px solid #ccc;
+}
+
+tr.subheader2 td {
+  padding-top: 1em;
+  padding-bottom: 1em;
+  font-weight: bold;
+  font-size: 13pt;
 }
 
 .btngroup {
