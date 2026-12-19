@@ -3,7 +3,10 @@ import { ref, computed, watch, onBeforeMount } from "vue";
 import ValueCurrency from "./ValueCurrency.vue";
 import ValuePercent from "./ValuePercent.vue";
 import ValueUnit from "./ValueUnit.vue";
+import MiniButtonsGroup from "@/components/MiniButtonsGroup.vue";
 import { useTilgungsplan } from "@/composables/tilgungsplan.ts";
+import type { TilgungsplanDaten } from "@/composables/tilgungsplan";
+import { textMonatLangJahr, textZeitspanne } from "../utils/time.ts";
 
 import {
   textMonatLang,
@@ -14,16 +17,18 @@ import { useDarlehenStore } from "../stores/darlehen.ts";
 import { useAppStore } from "../stores/app.ts";
 
 const storeApp = useAppStore();
+const storeDarlehen = useDarlehenStore();
 
 const props = defineProps({
   tilgungsplan: { type: Object, default: null },
-  daten: { type: Object, default: null },
 });
+
+let delta = ref({});
 
 watch(
   () => props.tilgungsplan,
-  (neueDaten, alteDaten) => {
-    console.log("Daten wurden geändert:", neueDaten);
+  (newValue, oldValue) => {
+    calc();
   },
   {
     deep: true, // Optional: reagiert auch, wenn sich Inhalte innerhalb des Arrays/Objekts ändern
@@ -31,10 +36,73 @@ watch(
   },
 );
 
+function calc() {
+  let zz: TilgungsplanDaten = {
+    Sondertilgungen: {},
+    Tilgungsraten: {},
+    Zinstage: {},
+  };
+  const z = ref(zz);
+  let x = props.tilgungsplan;
+
+  const y = useTilgungsplan(z);
+  let _zinsen = y.zinsen_total.value;
+  let _monate = y.monate.value.length;
+
+  let data = {};
+
+  for (const [index, m] of x.monate.value.entries()) {
+    if (index in x.daten.Tilgungsraten || index in x.daten.Zinstage) {
+      _zinsen = y.zinsen_total.value;
+      _monate = y.monate.value.length;
+
+      if (index in x.daten.Zinstage) {
+        z.value.Zinstage[index] = x.daten.Zinstage[index];
+      }
+
+      if (index in x.daten.Tilgungsraten) {
+        z.value.Tilgungsraten[index] = x.daten.Tilgungsraten[index];
+      }
+
+      if (!(index in data)) {
+        data[index] = {};
+      }
+
+      data[index]["Tilgung"] = {
+        zinsen: y.zinsen_total.value,
+        dauer: y.monate.value.length,
+        delta: {
+          zinsen: y.zinsen_total.value - _zinsen,
+          dauer: y.monate.value.length - _monate,
+        },
+      };
+    }
+
+    if (index in x.daten.Sondertilgungen) {
+      _zinsen = y.zinsen_total.value;
+      _monate = y.monate.value.length;
+      z.value.Sondertilgungen[index] = x.daten.Sondertilgungen[index];
+
+      if (!(index in data)) {
+        data[index] = {};
+      }
+
+      data[index]["Sondertilgung"] = {
+        zinsen: y.zinsen_total.value,
+        dauer: y.monate.value.length,
+        delta: {
+          zinsen: y.zinsen_total.value - _zinsen,
+          dauer: y.monate.value.length - _monate,
+        },
+      };
+    }
+  }
+
+  delta.value = data;
+}
+
 const enable = false;
 const disable = true;
-
-const storeDarlehen = useDarlehenStore();
 
 const tilgung_dec = (index: number) => {
   if (index in props.tilgungsplan.daten.Tilgungsraten) {
@@ -73,6 +141,12 @@ const tilgung_del_disabled = (index: number): boolean => {
 };
 const tilgung_xxx_disabled = (index: number): boolean => {
   return index ? enable : disable;
+};
+const tilgung_dec_disabled = (index: number) => {
+  return enable;
+};
+const tilgung_inc_disabled = (index: number) => {
+  return enable;
 };
 
 const zinstage = (index: number) => {
@@ -153,6 +227,35 @@ const sondertilgung_del_disabled = (index: number): boolean => {
 };
 
 const aktueller_monat = aktueller_monat_absolute();
+
+const buttons_tilgung = ref([
+  { icon: "mdi-minus", click: tilgung_dec, disabled: tilgung_dec_disabled },
+  { icon: "mdi-plus", click: tilgung_inc, disabled: tilgung_inc_disabled },
+  {
+    icon: "mdi-trash-can-outline",
+    click: tilgung_del,
+    disabled: tilgung_del_disabled,
+  },
+  {
+    icon: "mdi-transfer-down",
+    click: tilgung_xxx,
+    disabled: tilgung_xxx_disabled,
+  },
+]);
+const buttons_zinsen = ref([
+  { icon: "mdi-minus", click: zinstage_dec, disabled: zinstage_dec_disabled },
+  { icon: "mdi-plus", click: zinstage_inc, disabled: zinstage_inc_disabled },
+  {
+    icon: "mdi-numeric-0-circle-outline",
+    click: zinstage_zero,
+    disabled: zinstage_zero_disabled,
+  },
+  {
+    icon: "mdi-trash-can-outline",
+    click: zinstage_del,
+    disabled: zinstage_del_disabled,
+  },
+]);
 </script>
 
 <template>
@@ -191,6 +294,8 @@ const aktueller_monat = aktueller_monat_absolute();
           "
           :class="{
             'current-month': rate.monat_absolute == aktueller_monat,
+            top: rate.monat_absolute == aktueller_monat,
+            bottom: !(delta && index in delta),
             past: rate.monat_absolute < aktueller_monat,
           }"
         >
@@ -206,32 +311,11 @@ const aktueller_monat = aktueller_monat_absolute();
           </td>
           <td class="right">
             <ValuePercent :value="rate.tilgung" class="monospace pr-3" />
-
-            <v-btn-group
-              variant="outlined"
-              divided
-              size="small"
+            <MiniButtonsGroup
+              :buttons="buttons_tilgung"
+              :index="Number(index)"
               v-show="storeApp.edit_mode"
-            >
-              <v-btn
-                icon="mdi-minus"
-                @click="tilgung_dec(Number(index))"
-              ></v-btn>
-              <v-btn
-                icon="mdi-plus"
-                @click="tilgung_inc(Number(index))"
-              ></v-btn>
-              <v-btn
-                icon="mdi-trash-can-outline"
-                @click="tilgung_del(Number(index))"
-                :disabled="tilgung_del_disabled(Number(index))"
-              ></v-btn>
-              <v-btn
-                icon="mdi-transfer-down"
-                @click="tilgung_xxx(Number(index))"
-                :disabled="tilgung_xxx_disabled(Number(index))"
-              ></v-btn>
-            </v-btn-group>
+            />
           </td>
           <td class="right">
             <ValueCurrency :value="rate.rate - rate.zins" class="monospace" />
@@ -243,33 +327,11 @@ const aktueller_monat = aktueller_monat_absolute();
               zinstage(Number(index))
             }}</span>
 
-            <v-btn-group
-              variant="outlined"
-              divided
-              size="small"
+            <MiniButtonsGroup
+              :buttons="buttons_zinsen"
+              :index="Number(index)"
               v-show="storeApp.edit_mode"
-            >
-              <v-btn
-                icon="mdi-minus"
-                @click="zinstage_dec(Number(index))"
-                :disabled="zinstage_dec_disabled(Number(index))"
-              ></v-btn>
-              <v-btn
-                icon="mdi-plus"
-                @click="zinstage_inc(Number(index))"
-                :disabled="zinstage_inc_disabled(Number(index))"
-              ></v-btn>
-              <v-btn
-                icon="mdi-numeric-0-circle-outline"
-                @click="zinstage_zero(Number(index))"
-                :disabled="zinstage_zero_disabled(Number(index))"
-              ></v-btn>
-              <v-btn
-                icon="mdi-trash-can-outline"
-                @click="zinstage_del(Number(index))"
-                :disabled="zinstage_del_disabled(Number(index))"
-              ></v-btn>
-            </v-btn-group>
+            />
           </td>
           <td class="right">
             <ValueCurrency :value="rate.rate" class="monospace" />
@@ -315,6 +377,67 @@ const aktueller_monat = aktueller_monat_absolute();
         </tr>
 
         <tr
+          v-if="delta && index in delta"
+          :class="{
+            'current-month': rate.monat_absolute == aktueller_monat,
+            bottom: rate.monat_absolute == aktueller_monat,
+            past: rate.monat_absolute < aktueller_monat,
+          }"
+        >
+          <td></td>
+          <td></td>
+          <td colspan="2" style="text-align: right">
+            <div v-if="delta[index].Tilgung">
+              <div v-if="delta[index].Tilgung.delta.zinsen != 0">
+                <ValueCurrency
+                  :value="Math.abs(delta[index].Tilgung.delta.zinsen)"
+                  class="monospace"
+                />
+                {{ delta[index].Tilgung.delta.zinsen > 0 ? "mehr" : "weniger" }}
+                Zinsen
+              </div>
+
+              <div v-if="delta[index].Tilgung.delta.dauer">
+                {{ textZeitspanne(Math.abs(delta[index].Tilgung.delta.dauer)) }}
+                {{ delta[index].Tilgung.delta.dauer > 0 ? "länger" : "kürzer" }}
+              </div>
+            </div>
+          </td>
+          <td></td>
+          <td></td>
+          <td style="text-align: right">
+            <div v-if="delta[index].Sondertilgung">
+              <div v-if="delta[index].Sondertilgung.delta.zinsen != 0">
+                <ValueCurrency
+                  :value="Math.abs(delta[index].Sondertilgung.delta.zinsen)"
+                  class="monospace"
+                />
+                {{
+                  delta[index].Sondertilgung.delta.zinsen > 0
+                    ? "mehr"
+                    : "weniger"
+                }}
+                Zinsen
+              </div>
+              <div v-if="delta[index].Sondertilgung.delta.dauer">
+                {{
+                  textZeitspanne(
+                    Math.abs(delta[index].Sondertilgung.delta.dauer),
+                  )
+                }}
+                {{
+                  delta[index].Sondertilgung.delta.dauer > 0
+                    ? "länger"
+                    : "kürzer"
+                }}
+              </div>
+            </div>
+          </td>
+          <td></td>
+          <!-- <td colspan="1000" style="text-align: left">{{ delta[index] }}</td>-->
+        </tr>
+
+        <tr
           v-if="rate.monat_relative == storeDarlehen.Laufzeit - 1"
           class="subheader2"
         >
@@ -348,9 +471,15 @@ tr.past td {
 tr.current-month td {
   font-weight: bold;
   font-size: 13pt;
-  border-top: 2px solid #000;
-  border-bottom: 2px solid #000;
   padding: 5px;
+}
+
+tr.current-month.top td {
+  border-top: 2px solid #000;
+}
+
+tr.current-month.bottom td {
+  border-bottom: 2px solid #000;
 }
 
 tr.current-month td:first-child {
