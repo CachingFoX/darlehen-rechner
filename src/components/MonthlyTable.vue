@@ -7,6 +7,7 @@ import MiniButtonsGroup from "@/components/MiniButtonsGroup.vue";
 import { useTilgungsplan } from "@/composables/tilgungsplan.ts";
 import type { TilgungsplanDaten } from "@/composables/tilgungsplan";
 import { textMonatLangJahr, textZeitspanne } from "../utils/time.ts";
+import type { ButtonDef } from "@/components/ButtonDef.ts";
 
 import {
   textMonatLang,
@@ -23,7 +24,7 @@ const props = defineProps({
   tilgungsplan: { type: Object, default: null },
 });
 
-let delta = ref({});
+let delta = ref<Record<number, DataEintrag>>({});
 
 watch(
   () => props.tilgungsplan,
@@ -36,8 +37,26 @@ watch(
   },
 );
 
+interface Delta {
+  zinsen: number;
+  dauer: number;
+}
+
+interface Szenario {
+  zinsen: number;
+  dauer: number;
+  delta: Delta;
+}
+
+interface DataEintrag {
+  Sondertilgung?: Szenario;
+  Tilgung?: Szenario;
+}
+
 function calc() {
   let zz: TilgungsplanDaten = {
+    Id: "0",
+    Name: "-",
     Sondertilgungen: {},
     Tilgungsraten: {},
     Zinstage: {},
@@ -49,7 +68,7 @@ function calc() {
   let _zinsen = y.zinsen_total.value;
   let _monate = y.monate.value.length;
 
-  let data = {};
+  const data: Record<number, DataEintrag> = {};
 
   for (const [index, m] of x.monate.value.entries()) {
     if (index in x.daten.Tilgungsraten || index in x.daten.Zinstage) {
@@ -64,9 +83,7 @@ function calc() {
         z.value.Tilgungsraten[index] = x.daten.Tilgungsraten[index];
       }
 
-      if (!(index in data)) {
-        data[index] = {};
-      }
+      data[index] ??= {};
 
       data[index]["Tilgung"] = {
         zinsen: y.zinsen_total.value,
@@ -83,9 +100,7 @@ function calc() {
       _monate = y.monate.value.length;
       z.value.Sondertilgungen[index] = x.daten.Sondertilgungen[index];
 
-      if (!(index in data)) {
-        data[index] = {};
-      }
+      data[index] ??= {};
 
       data[index]["Sondertilgung"] = {
         zinsen: y.zinsen_total.value,
@@ -228,7 +243,7 @@ const sondertilgung_del_disabled = (index: number): boolean => {
 
 const aktueller_monat = aktueller_monat_absolute();
 
-const buttons_tilgung = ref([
+const buttons_tilgung = ref<ButtonDef[]>([
   { icon: "mdi-minus", click: tilgung_dec, disabled: tilgung_dec_disabled },
   { icon: "mdi-plus", click: tilgung_inc, disabled: tilgung_inc_disabled },
   {
@@ -242,7 +257,7 @@ const buttons_tilgung = ref([
     disabled: tilgung_xxx_disabled,
   },
 ]);
-const buttons_zinsen = ref([
+const buttons_zinsen = ref<ButtonDef[]>([
   { icon: "mdi-minus", click: zinstage_dec, disabled: zinstage_dec_disabled },
   { icon: "mdi-plus", click: zinstage_inc, disabled: zinstage_inc_disabled },
   {
@@ -375,7 +390,7 @@ const buttons_zinsen = ref([
         </tr>
 
         <tr
-          v-if="delta && index in delta"
+          v-if="delta && Number(index) in delta"
           :class="{
             'current-month': rate.monat_absolute == aktueller_monat,
             past: rate.monat_absolute < aktueller_monat,
@@ -384,46 +399,68 @@ const buttons_zinsen = ref([
           <td></td>
           <td></td>
           <td colspan="2" style="text-align: right">
-            <div v-if="delta[index].Tilgung">
-              <div v-if="delta[index].Tilgung.delta.zinsen != 0">
+            <div v-if="delta?.[Number(index)]?.Tilgung">
+              <div v-if="delta?.[Number(index)]?.Tilgung?.delta.zinsen != 0">
                 <ValueCurrency
-                  :value="Math.abs(delta[index].Tilgung.delta.zinsen)"
+                  :value="
+                    Math.abs(delta?.[Number(index)]?.Tilgung?.delta.zinsen ?? 0)
+                  "
                   class="monospace"
                 />
-                {{ delta[index].Tilgung.delta.zinsen > 0 ? "mehr" : "weniger" }}
+                {{
+                  (delta?.[Number(index)]?.Tilgung?.delta.zinsen ?? 0) > 0
+                    ? "mehr"
+                    : "weniger"
+                }}
                 Zinsen
               </div>
 
-              <div v-if="delta[index].Tilgung.delta.dauer">
-                {{ textZeitspanne(Math.abs(delta[index].Tilgung.delta.dauer)) }}
-                {{ delta[index].Tilgung.delta.dauer > 0 ? "länger" : "kürzer" }}
+              <div v-if="delta?.[Number(index)]?.Tilgung?.delta.dauer">
+                {{
+                  textZeitspanne(
+                    Math.abs(delta?.[Number(index)]?.Tilgung?.delta.dauer ?? 0),
+                  )
+                }}
+                {{
+                  (delta?.[Number(index)]?.Tilgung?.delta.dauer ?? 0) > 0
+                    ? "länger"
+                    : "kürzer"
+                }}
               </div>
             </div>
           </td>
           <td></td>
           <td></td>
           <td style="text-align: right">
-            <div v-if="delta[index].Sondertilgung">
-              <div v-if="delta[index].Sondertilgung.delta.zinsen != 0">
+            <div v-if="delta?.[Number(index)]?.Sondertilgung">
+              <div
+                v-if="delta?.[Number(index)]?.Sondertilgung?.delta.zinsen != 0"
+              >
                 <ValueCurrency
-                  :value="Math.abs(delta[index].Sondertilgung.delta.zinsen)"
+                  :value="
+                    Math.abs(
+                      delta?.[Number(index)]?.Sondertilgung?.delta.zinsen ?? 0,
+                    )
+                  "
                   class="monospace"
                 />
                 {{
-                  delta[index].Sondertilgung.delta.zinsen > 0
+                  (delta?.[Number(index)]?.Sondertilgung?.delta.zinsen ?? 0) > 0
                     ? "mehr"
                     : "weniger"
                 }}
                 Zinsen
               </div>
-              <div v-if="delta[index].Sondertilgung.delta.dauer">
+              <div v-if="delta?.[Number(index)]?.Sondertilgung?.delta.dauer">
                 {{
                   textZeitspanne(
-                    Math.abs(delta[index].Sondertilgung.delta.dauer),
+                    Math.abs(
+                      delta?.[Number(index)]?.Sondertilgung?.delta.dauer ?? 0,
+                    ),
                   )
                 }}
                 {{
-                  delta[index].Sondertilgung.delta.dauer > 0
+                  (delta?.[Number(index)]?.Sondertilgung?.delta.dauer ?? 0) > 0
                     ? "länger"
                     : "kürzer"
                 }}

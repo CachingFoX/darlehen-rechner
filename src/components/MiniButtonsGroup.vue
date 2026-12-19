@@ -6,6 +6,8 @@ import ValueUnit from "./ValueUnit.vue";
 import { useTilgungsplan } from "@/composables/tilgungsplan.ts";
 import type { TilgungsplanDaten } from "@/composables/tilgungsplan";
 import { textMonatLangJahr, textZeitspanne } from "../utils/time.ts";
+import type { PropType } from "vue";
+import type { ButtonDef } from "@/components/ButtonDef.ts";
 
 import {
   textMonatLang,
@@ -18,7 +20,7 @@ import { useAppStore } from "../stores/app.ts";
 const storeApp = useAppStore();
 
 const props = defineProps({
-  buttons: { type: Array, default: [] },
+  buttons: { type: Array as PropType<ButtonDef[]>, default: [] },
   index: { type: Number, default: 0 },
 });
 
