@@ -279,7 +279,7 @@ const buttons_zinsen = ref([
       >
         <tr
           v-if="rate.monat_absolute % 12 == 0 || index == 0"
-          class="subheader"
+          class="year-heading"
         >
           <td colspan="1000">
             {{ Math.floor(rate.monat_absolute / 12) }}
@@ -294,8 +294,6 @@ const buttons_zinsen = ref([
           "
           :class="{
             'current-month': rate.monat_absolute == aktueller_monat,
-            top: rate.monat_absolute == aktueller_monat,
-            bottom: !(delta && index in delta),
             past: rate.monat_absolute < aktueller_monat,
           }"
         >
@@ -380,7 +378,6 @@ const buttons_zinsen = ref([
           v-if="delta && index in delta"
           :class="{
             'current-month': rate.monat_absolute == aktueller_monat,
-            bottom: rate.monat_absolute == aktueller_monat,
             past: rate.monat_absolute < aktueller_monat,
           }"
         >
@@ -439,7 +436,7 @@ const buttons_zinsen = ref([
 
         <tr
           v-if="rate.monat_relative == storeDarlehen.Laufzeit - 1"
-          class="subheader2"
+          class="ende-zinsbindung"
         >
           <td colspan="1000" style="text-align: center">
             <div style="background-color: #ddd">Ende der Zinsbindung</div>
@@ -455,6 +452,7 @@ const buttons_zinsen = ref([
   width: 100%;
   border-spacing: 0px;
   border-collapse: separate;
+  border-collapse: collapse;
 }
 
 tr th {
@@ -468,55 +466,43 @@ tr.past td {
   color: #888;
 }
 
+/* current month */
+
 tr.current-month td {
   font-weight: bold;
   font-size: 13pt;
   padding: 5px;
 }
 
-tr.current-month.top td {
-  border-top: 2px solid #000;
-}
-
-tr.current-month.bottom td {
-  border-bottom: 2px solid #000;
-}
-
-tr.current-month td:first-child {
+tr.current-month {
   border-left: 2px solid #000;
-}
-tr.current-month td:last-child {
   border-right: 2px solid #000;
 }
 
-tr.subheader td {
-  padding-top: 1em;
+/* oben: erste Zeile einer Gruppe (kein tr.border davor) */
+tr.current-month:not(tr.current-month + tr.current-month) {
+  border-top: 2px solid #000;
+}
+
+/* unten: letzte Zeile einer Gruppe (kein tr.border danach) */
+tr.current-month:not(:has(+ tr.current-month)) {
+  border-bottom: 2px solid #000;
+}
+
+tr.year-heading {
   font-weight: bold;
   font-size: 13pt;
   border-bottom: 1px solid #ccc;
 }
 
-tr.subheader2 td {
+tr.year-heading td {
+  padding-top: 1em;
+}
+
+tr.ende-zinsbindung td {
   padding-top: 1em;
   padding-bottom: 1em;
   font-weight: bold;
   font-size: 13pt;
-}
-
-.btngroup {
-  border-radius: 0;
-  border: 1px solid #000;
-  padding: 2px 7px;
-}
-
-.btngroup:first-of-type {
-  border-top-left-radius: 4px;
-  border-bottom-left-radius: 4px;
-  margin-left: 0.5em;
-}
-
-.btngroup:last-of-type {
-  border-top-right-radius: 4px;
-  border-bottom-right-radius: 4px;
 }
 </style>
