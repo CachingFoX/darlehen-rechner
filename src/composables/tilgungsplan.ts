@@ -6,6 +6,7 @@ import {
   type Ref,
   type MaybeRefOrGetter,
 } from "vue";
+import { useDarlehenStore } from "@/stores/darlehen";
 
 export interface TilgungsplanDaten {
   Id: string;
@@ -24,7 +25,16 @@ export interface TilgungsMonat {
   zins_total: number;
   sondertilgung: number;
 }
-import { useDarlehenStore } from "@/stores/darlehen";
+
+export function newTilgungsplanDaten(): TilgungsplanDaten {
+  return {
+    Id: "0",
+    Name: "-",
+    Sondertilgungen: {},
+    Tilgungsraten: {},
+    Zinstage: {},
+  };
+}
 
 export function useTilgungsplan(daten: MaybeRefOrGetter<TilgungsplanDaten>) {
   const storeDarlehen = useDarlehenStore();
@@ -44,6 +54,10 @@ export function useTilgungsplan(daten: MaybeRefOrGetter<TilgungsplanDaten>) {
 
   const letzer_monat_zinsbindung = computed<TilgungsMonat | undefined>(() => {
     return monate.value.at(storeDarlehen.Laufzeit - 1);
+  });
+
+  const laufzeit_total = computed<number>(() => {
+    return monate.value.length;
   });
 
   const zinsen_total = computed<number>(() => {
@@ -113,6 +127,7 @@ export function useTilgungsplan(daten: MaybeRefOrGetter<TilgungsplanDaten>) {
     letzer_monat,
     aktuller_monat,
     zinsen_total,
+    laufzeit_total,
     letzer_monat_zinsbindung,
   };
 }
