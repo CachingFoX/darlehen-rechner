@@ -4,11 +4,6 @@ import ValueCurrency from "./ValueCurrency.vue";
 import ValuePercent from "./ValuePercent.vue";
 import ValueUnit from "./ValueUnit.vue";
 import MiniButtonsGroup from "@/components/MiniButtonsGroup.vue";
-import {
-  useTilgungsplan,
-  newTilgungsplanDaten,
-} from "@/composables/tilgungsplan.ts";
-import type { TilgungsplanDaten } from "@/composables/tilgungsplan";
 import { textMonatLangJahr, textZeitspanne } from "../utils/time.ts";
 import type { ButtonDef } from "@/components/ButtonDef.ts";
 import { calc } from "@/utils/calc.ts";

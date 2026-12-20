@@ -7,46 +7,11 @@ import {
   type MaybeRefOrGetter,
 } from "vue";
 import { useDarlehenStore } from "@/stores/darlehen";
-
-export interface TilgungsplanDaten {
-  Id: string;
-  Name: string;
-  Sondertilgungen: Record<number, number>;
-  Tilgungsraten: Record<number, number>;
-  Zinstage: Record<number, number>;
-}
-export interface TilgungsMonat {
-  monat_absolute: number;
-  monat_relative: number;
-  darlehen: number;
-  rate: number;
-  tilgung: number;
-  zins: number;
-  zins_total: number;
-  sondertilgung: number;
-}
-
-export function newTilgungsplanDaten(): TilgungsplanDaten {
-  return {
-    Id: "0",
-    Name: "-",
-    Sondertilgungen: {},
-    Tilgungsraten: {},
-    Zinstage: {},
-  };
-}
+import type { TilgungsplanDaten, TilgungsMonat } from "@/utils/tilgung.ts";
+import { calc_tilgungsverlauf } from "@/utils/tilgung.ts";
 
 export function useTilgungsplan(daten: MaybeRefOrGetter<TilgungsplanDaten>) {
   const storeDarlehen = useDarlehenStore();
-
-  function __monats_tilgungssatz(monat_index: number): number {
-    if (monat_index in toValue(daten).Tilgungsraten) {
-      return (
-        toValue(daten).Tilgungsraten[monat_index] ?? storeDarlehen.Tilgungssatz
-      );
-    }
-    return storeDarlehen.Tilgungssatz;
-  }
 
   const letzer_monat = computed<TilgungsMonat | undefined>(() => {
     return monate.value.at(-1);
@@ -77,49 +42,14 @@ export function useTilgungsplan(daten: MaybeRefOrGetter<TilgungsplanDaten>) {
   });
 
   const monate = computed<TilgungsMonat[]>(() => {
-    let d: number = storeDarlehen.Darlehenssumme * 100;
-    let result = [];
-
-    let index: number = 0;
-    let zt: number = 0;
-
-    let FirstZinsrate = storeDarlehen.Darlehenssumme * storeDarlehen.Zinssatz;
-
-    while (d > 0 && index < 1200) {
-      let _tage = toValue(daten).Zinstage[index] ?? 30;
-      let _tilgungssatz = __monats_tilgungssatz(index);
-      let _tilungsrate = storeDarlehen.Darlehenssumme * _tilgungssatz;
-      let _sondertilgung = toValue(daten).Sondertilgungen[index] ?? 0;
-      let _zinsrate = Math.round(
-        (((d * storeDarlehen.Zinssatz) / 12) * _tage) / 30,
-      );
-      let rate = Math.round(
-        ((_tilungsrate + (FirstZinsrate * _tage) / 30) / 12) * 100,
-      );
-      let real_rate = Math.min(d + _zinsrate, rate);
-      d = d - real_rate + _zinsrate - _sondertilgung * 100;
-      zt = zt + _zinsrate;
-      result.push({
-        monat_absolute: storeDarlehen.Beginn + index,
-        monat_relative: index,
-        darlehen: d / 100,
-        rate: real_rate / 100,
-        tilgung: _tilgungssatz,
-        zins: _zinsrate / 100,
-        zins_total: zt / 100,
-        sondertilgung: _sondertilgung,
-      });
-
-      index++;
-
-      if (
-        storeDarlehen.Tilgungssatz < 0.005 &&
-        index >= storeDarlehen.Laufzeit
-      ) {
-        break;
-      }
-    }
-    return result;
+    return calc_tilgungsverlauf(
+      storeDarlehen.Darlehenssumme,
+      storeDarlehen.Zinssatz,
+      storeDarlehen.Tilgungssatz,
+      storeDarlehen.Beginn,
+      storeDarlehen.Laufzeit,
+      toValue(daten),
+    );
   });
 
   return {

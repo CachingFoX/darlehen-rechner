@@ -1,9 +1,7 @@
 import { ref, computed, watch, onBeforeMount } from "vue";
-import {
-  useTilgungsplan,
-  newTilgungsplanDaten,
-} from "@/composables/tilgungsplan.ts";
-import type { TilgungsplanDaten } from "@/composables/tilgungsplan";
+import { useTilgungsplan } from "@/composables/tilgungsplan.ts";
+import { newTilgungsplanDaten } from "@/utils/tilgung.ts";
+import type { TilgungsplanDaten } from "@/utils/tilgung.ts";
 
 interface Delta {
   zinsen: number;

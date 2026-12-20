@@ -1,7 +1,7 @@
 import { defineStore } from "pinia";
 import { ref, computed } from "vue";
 import { useTilgungsplan } from "@/composables/tilgungsplan";
-import type { TilgungsplanDaten } from "@/composables/tilgungsplan";
+import type { TilgungsplanDaten } from "@/utils/tilgung.ts";
 
 /*
   Dieser Pinia Store enthält alle Grunddaten zu einem Annuitätendarlehen.
