@@ -1,11 +1,5 @@
 import { computed } from "vue";
-import {
-  ref,
-  watchEffect,
-  toValue,
-  type Ref,
-  type MaybeRefOrGetter,
-} from "vue";
+import { toValue, type MaybeRefOrGetter } from "vue";
 import { useDarlehenStore } from "@/stores/darlehen";
 import type { TilgungsplanDaten, TilgungsMonat } from "@/utils/tilgung.ts";
 import { calc_tilgungsverlauf } from "@/utils/tilgung.ts";

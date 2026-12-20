@@ -1,30 +1,11 @@
 <script setup lang="ts">
-import { ref, computed, watch, onBeforeMount } from "vue";
-import ValueCurrency from "./ValueCurrency.vue";
-import ValuePercent from "./ValuePercent.vue";
-import ValueUnit from "./ValueUnit.vue";
-import { useTilgungsplan } from "@/composables/tilgungsplan.ts";
-import type { TilgungsplanDaten } from "@/composables/tilgungsplan";
-import { textMonatLangJahr, textZeitspanne } from "../utils/time.ts";
 import type { PropType } from "vue";
 import type { ButtonDef } from "@/components/ButtonDef.ts";
-
-import {
-  textMonatLang,
-  textMonatKurz,
-  aktueller_monat_absolute,
-} from "../utils/time.ts";
-import { useDarlehenStore } from "../stores/darlehen.ts";
-import { useAppStore } from "../stores/app.ts";
-
-const storeApp = useAppStore();
 
 const props = defineProps({
   buttons: { type: Array as PropType<ButtonDef[]>, default: [] },
   index: { type: Number, default: 0 },
 });
-
-let delta = ref({});
 </script>
 
 <template>
