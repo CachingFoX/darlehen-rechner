@@ -4,7 +4,10 @@ import ValueCurrency from "./ValueCurrency.vue";
 import ValuePercent from "./ValuePercent.vue";
 import ValueUnit from "./ValueUnit.vue";
 import MiniButtonsGroup from "@/components/MiniButtonsGroup.vue";
-import { useTilgungsplan } from "@/composables/tilgungsplan.ts";
+import {
+  useTilgungsplan,
+  newTilgungsplanDaten,
+} from "@/composables/tilgungsplan.ts";
 import type { TilgungsplanDaten } from "@/composables/tilgungsplan";
 import { textMonatLangJahr, textZeitspanne } from "../utils/time.ts";
 import type { ButtonDef } from "@/components/ButtonDef.ts";
@@ -29,7 +32,7 @@ let delta = ref<Record<number, DataEintrag>>({});
 watch(
   () => props.tilgungsplan,
   (newValue, oldValue) => {
-    calc();
+    delta.value = calc(props.tilgungsplan.daten);
   },
   {
     deep: true, // Optional: reagiert auch, wenn sich Inhalte innerhalb des Arrays/Objekts ändern
@@ -53,39 +56,45 @@ interface DataEintrag {
   Tilgung?: Szenario;
 }
 
-function calc() {
-  let zz: TilgungsplanDaten = {
-    Id: "0",
-    Name: "-",
-    Sondertilgungen: {},
-    Tilgungsraten: {},
-    Zinstage: {},
-  };
-  const z = ref(zz);
-  let x = props.tilgungsplan;
+function calc(sourceData: TilgungsplanDaten): Record<number, DataEintrag> {
+  const targetData = ref(newTilgungsplanDaten());
 
-  const y = useTilgungsplan(z);
-  let _zinsen = y.zinsen_total.value;
-  let _monate = y.monate.value.length;
-
+  const y = useTilgungsplan(targetData);
   const data: Record<number, DataEintrag> = {};
 
-  for (const [index, m] of x.monate.value.entries()) {
-    if (index in x.daten.Tilgungsraten || index in x.daten.Zinstage) {
-      _zinsen = y.zinsen_total.value;
-      _monate = y.monate.value.length;
+  // Auswirkung von Änderung an der Rate (Tilgung und Zisen) auf den Tilgungsplan berechen/simulieren
+  // Auswirkung von Änderung an Sondertilgung auf den Tilgungsplan berechen/simulieren.
+  //  Die Sondertilgung wird immer als zweites (Add-on) berechnet
+  const months = [
+    ...new Set([
+      ...Object.keys(sourceData.Tilgungsraten),
+      ...Object.keys(sourceData.Zinstage),
+      ...Object.keys(sourceData.Sondertilgungen),
+    ]),
+  ]
+    .map(Number)
+    .sort((a, b) => a - b);
+  console.log(months);
 
-      if (index in x.daten.Zinstage) {
-        z.value.Zinstage[index] = x.daten.Zinstage[index];
+  for (const month of months) {
+    // Rate
+    if (month in sourceData.Zinstage || month in sourceData.Tilgungsraten) {
+      let _zinsen = y.zinsen_total.value;
+      let _monate = y.laufzeit_total.value;
+
+      if (month in sourceData.Zinstage) {
+        targetData.value.Zinstage[month] = sourceData.Zinstage[month]!;
       }
 
-      if (index in x.daten.Tilgungsraten) {
-        z.value.Tilgungsraten[index] = x.daten.Tilgungsraten[index];
+      if (month in sourceData.Tilgungsraten) {
+        targetData.value.Tilgungsraten[month] =
+          sourceData.Tilgungsraten[month]!;
       }
 
-      data[index] ??= {};
+      // NOTE: re-calc weil targetData reaktiv ist - optimieren durch manuelles antrigger der Berechnung
+      data[month] ??= {};
 
-      data[index]["Tilgung"] = {
+      data[month]["Tilgung"] = {
         zinsen: y.zinsen_total.value,
         dauer: y.monate.value.length,
         delta: {
@@ -95,14 +104,18 @@ function calc() {
       };
     }
 
-    if (index in x.daten.Sondertilgungen) {
-      _zinsen = y.zinsen_total.value;
-      _monate = y.monate.value.length;
-      z.value.Sondertilgungen[index] = x.daten.Sondertilgungen[index];
+    // Sondertilgung‚
+    if (month in sourceData.Sondertilgungen) {
+      let _zinsen = y.zinsen_total.value;
+      let _monate = y.monate.value.length;
 
-      data[index] ??= {};
+      targetData.value.Sondertilgungen[month] =
+        sourceData.Sondertilgungen[month]!;
 
-      data[index]["Sondertilgung"] = {
+      // NOTE: re-calc weil targetData reaktiv ist
+      data[month] ??= {};
+
+      data[month]["Sondertilgung"] = {
         zinsen: y.zinsen_total.value,
         dauer: y.monate.value.length,
         delta: {
@@ -112,8 +125,7 @@ function calc() {
       };
     }
   }
-
-  delta.value = data;
+  return data;
 }
 
 const enable = false;
