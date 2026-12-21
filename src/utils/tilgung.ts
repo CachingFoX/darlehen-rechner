@@ -8,7 +8,7 @@ export interface TilgungsplanDaten {
 export interface TilgungsMonat {
   monat_absolute: number;
   monat_relative: number;
-  darlehen: number;
+  restschulden: number;
   rate: number;
   tilgung: number;
   zins: number;
@@ -60,8 +60,7 @@ export function calc_tilgungsverlauf(
     result.push({
       monat_absolute: beginn + index,
       monat_relative: index,
-      // TODO: rename member darlehen zu restschulden
-      darlehen: restschulden / 100,
+      restschulden: restschulden / 100,
       rate: real_rate / 100,
       tilgung: _tilgungssatz,
       zins: _zinsrate / 100,
@@ -76,7 +75,7 @@ export function calc_tilgungsverlauf(
     if (
       tilgungssatz < 0.005 &&
       // index > 0 &&
-      // result[index-1].darlehen <= result[index-1].darlehen &&
+      // result[index-1].restschulden <= result[index-1].restschulden &&
       index >= laufzeit
     ) {
       break;

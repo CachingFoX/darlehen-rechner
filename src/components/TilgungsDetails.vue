@@ -27,7 +27,7 @@ const laufzeit_prozent = computed(() => {
 const darlehn_prozent = computed(() => {
   const l =
     (storeDarlehen.Darlehenssumme -
-      props.tilgungsplan.aktuller_monat.value.darlehen) /
+      props.tilgungsplan.aktuller_monat.value.restschulden) /
     storeDarlehen.Darlehenssumme;
   return Math.min(Math.max(Math.floor(l * 100), 0), 100);
 });
@@ -81,7 +81,7 @@ const verlauf_zinsen = computed(() => {
       <div class="heading">Restschulden</div>
       <ValueCurrency
         :value="
-          props.tilgungsplan.letzer_monat_zinsbindung.value?.darlehen ?? 0
+          props.tilgungsplan.letzer_monat_zinsbindung.value?.restschulden ?? 0
         "
       />
 
@@ -124,7 +124,7 @@ const verlauf_zinsen = computed(() => {
       <div class="xheading">Restschulden</div>
       <div style="margin-left: auto">
         <ValueCurrency
-          :value="props.tilgungsplan.aktuller_monat.value.darlehen ?? 0"
+          :value="props.tilgungsplan.aktuller_monat.value.restschulden ?? 0"
         />
       </div>
     </div>

@@ -241,7 +241,7 @@ const buttons_zinsen = ref<ButtonDef[]>([
             {{ textMonatKurz(rate.monat_absolute % 12) }}
           </td>
           <td class="right">
-            <ValueCurrency :value="rate.darlehen * -1" class="monospace" />
+            <ValueCurrency :value="rate.restschulden * -1" class="monospace" />
           </td>
           <td class="right">
             <ValuePercent :value="rate.tilgung" class="monospace pr-3" />
