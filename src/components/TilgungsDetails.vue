@@ -48,7 +48,7 @@ const verlauf_zinsen = computed(() => {
 </script>
 
 <template>
-  <div>
+  <div v-if="props.tilgungsplan">
     <div>
       <div class="heading">Letzte Rate</div>
       <div>

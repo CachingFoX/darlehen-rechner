@@ -8,8 +8,10 @@ import VersionInfo from "@/components/VersionInfo.vue";
 import { useGoTo } from "vuetify";
 
 import { useAppStore } from "@/stores/app.ts";
+import { useDarlehenStore } from "@/stores/darlehen.ts";
 
 const storeApp = useAppStore();
+const storeDarlehen = useDarlehenStore();
 
 const goTo = useGoTo();
 
@@ -38,6 +40,10 @@ onMounted(() => {
     storeApp.show_dialog = true;
     storeApp.latest_commit_hash = storeApp.commit;
   }
+
+  if (!storeDarlehen.ready) {
+    storeApp.edit_mode = true;
+  }
 });
 </script>
 
@@ -54,7 +60,14 @@ onMounted(() => {
 
     <v-main class="d-flex justify-center">
       <v-container>
-        <MainArea />
+        <MainArea v-if="storeDarlehen.ready" />
+        <v-alert v-else type="warning" title="Warnung" text="" closable>
+          Es liegt keine gültige Darlehenskonfiguration vor.
+          <p>
+            Konfigurieren Sie ein Darlehen oder Laden sie eine
+            Darlehenskonfiguration hoch.
+          </p>
+        </v-alert>
       </v-container>
     </v-main>
 
