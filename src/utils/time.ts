@@ -13,6 +13,21 @@ export function textZeitspanne(monate: number) {
   return r.join(" ");
 }
 
+export function textZeitspanneShort(monate: number) {
+  let r: Array<string> = [];
+
+  if (monate > 11) {
+    r.push(Math.floor(monate / 12) + "a" + (monate > 23 ? "" : ""));
+  }
+
+  monate = monate % 12;
+  if (monate > 0) {
+    r.push(monate + "m" + (monate > 1 ? "" : ""));
+  }
+
+  return r.join(" ");
+}
+
 const monatname_kurz = [
   "Jan",
   "Feb",
