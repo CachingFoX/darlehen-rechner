@@ -3,7 +3,11 @@ import { computed, ref } from "vue";
 import ValueCurrency from "./ValueCurrency.vue";
 import ValuePercent from "./ValuePercent.vue";
 import { useDarlehenStore } from "../stores/darlehen.ts";
-import { textMonatLangJahr, textZeitspanne } from "../utils/time.ts";
+import {
+  textMonatLangJahr,
+  textZeitspanne,
+  textZeitspanneShort,
+} from "../utils/time.ts";
 
 const props = defineProps({
   tilgungsplan: { type: Object, default: null },
@@ -26,6 +30,20 @@ const darlehn_prozent = computed(() => {
       props.tilgungsplan.aktuller_monat.value.darlehen) /
     storeDarlehen.Darlehenssumme;
   return Math.min(Math.max(Math.floor(l * 100), 0), 100);
+});
+
+const verlauf_laufzeit = computed(() => {
+  return (
+    props.tilgungsplan.monate.value.length -
+    props.tilgungsplan.laufzeit_without_modifications.value
+  );
+});
+
+const verlauf_zinsen = computed(() => {
+  return (
+    props.tilgungsplan.zinsen_total.value -
+    props.tilgungsplan.zinsen_without_modifications.value
+  );
 });
 </script>
 
@@ -66,6 +84,16 @@ const darlehn_prozent = computed(() => {
           props.tilgungsplan.letzer_monat_zinsbindung.value?.darlehen ?? 0
         "
       />
+
+      <div class="heading">Veränderung Zinsen</div>
+      <ValueCurrency :value="Math.abs(verlauf_zinsen)" />&nbsp;
+      <span v-if="verlauf_zinsen > 0">mehr</span>
+      <span v-if="verlauf_zinsen < 0">weniger</span>
+
+      <div class="heading">Veränderung Laufzeit</div>
+      {{ textZeitspanne(Math.abs(verlauf_laufzeit)) }}
+      <span v-if="verlauf_laufzeit > 0">länger</span>
+      <span v-if="verlauf_laufzeit < 0">kürzer</span>
     </div>
 
     <v-progress
@@ -74,6 +102,17 @@ const darlehn_prozent = computed(() => {
       label="Gesamtlaufzeit"
       :model-value="laufzeit_prozent"
     />
+    <div style="display: flex; width: 100%; justify-content: space-between">
+      <div class="xheading">Restlaufzeit</div>
+      <div style="margin-left: auto">
+        {{
+          textZeitspanneShort(
+            props.tilgungsplan.monate.value.length -
+              props.tilgungsplan.aktuller_monat.value.monat_relative,
+          )
+        }}
+      </div>
+    </div>
 
     <v-progress
       style="margin-top: 1em; border: 1px solid #ccc; padding: 0.75em 1em"
@@ -81,6 +120,14 @@ const darlehn_prozent = computed(() => {
       label="Rückzahlung"
       :model-value="darlehn_prozent"
     />
+    <div style="display: flex; width: 100%; justify-content: space-between">
+      <div class="xheading">Restschulden</div>
+      <div style="margin-left: auto">
+        <ValueCurrency
+          :value="props.tilgungsplan.aktuller_monat.value.darlehen ?? 0"
+        />
+      </div>
+    </div>
   </div>
 </template>
 
