@@ -64,6 +64,19 @@ export function useTilgungsplan(daten: MaybeRefOrGetter<TilgungsplanDaten>) {
     );
   });
 
+  const Name = computed(() => {
+    return toValue(daten).Name;
+  });
+  const Sondertilgungen = computed(() => {
+    toValue(daten).Sondertilgungen;
+  });
+  const Tilgungsraten = computed(() => {
+    toValue(daten).Tilgungsraten;
+  });
+  const Zinstage = computed(() => {
+    toValue(daten).Zinstage;
+  });
+
   return {
     monate,
     letzer_monat,
@@ -73,5 +86,10 @@ export function useTilgungsplan(daten: MaybeRefOrGetter<TilgungsplanDaten>) {
     letzer_monat_zinsbindung,
     laufzeit_without_modifications,
     zinsen_without_modifications,
+
+    Name,
+    Sondertilgungen,
+    Tilgungsraten,
+    Zinstage,
   };
 }
