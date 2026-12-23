@@ -1,13 +1,14 @@
 export interface TilgungsplanDaten {
   Id: string;
   Name: string;
-  Sondertilgungen: Record<number, number>;
-  Tilgungsraten: Record<number, number>;
-  Zinstage: Record<number, number>;
+  Sondertilgungen: Record<string, number>;
+  Tilgungsraten: Record<string, number>;
+  Zinstage: Record<string, number>;
 }
 export interface TilgungsMonat {
   monat_absolute: number;
   monat_relative: number;
+  monthId: string;
   restschulden: number;
   rate: number;
   tilgung: number;
@@ -24,6 +25,80 @@ export function newTilgungsplanDaten(): TilgungsplanDaten {
     Tilgungsraten: {},
     Zinstage: {},
   };
+}
+
+/**
+ * Converts a month index into a human-readable `yyyy-mm` string.
+ *
+ * The index is the number of months elapsed since January of year 0.
+ *
+ * @param month - Non-negative integer month index.
+ * @returns The formatted month. Years above 9999 use more than four digits.
+ * @throws {RangeError} If `month` is not a non-negative safe integer.
+ *
+ * @example
+ * monthId(0);     // "0000-01"
+ * monthId(24323); // "2026-12"
+ */
+export function monthId(month: number): string {
+  const MONTHS_PER_YEAR = 12;
+
+  if (!Number.isSafeInteger(month) || month < 0) {
+    throw new RangeError(`Invalid month index: ${month}`);
+  }
+
+  const year = Math.floor(month / MONTHS_PER_YEAR);
+  const monthOfYear = (month % MONTHS_PER_YEAR) + 1;
+
+  return `${String(year).padStart(4, "0")}-${String(monthOfYear).padStart(2, "0")}`;
+}
+
+/**
+ * Converts a `yyyy-mm` string back into a month index.
+ * This is the inverse of {@link monthId}.
+ *
+ * @param id - Month in `yyyy-mm` format, e.g. `"2026-12"`.
+ * @returns The number of months elapsed since January of year 0.
+ * @throws {RangeError} If `id` is malformed or the result is not a safe integer.
+ *
+ * @example
+ * parseMonthId("0000-01"); // 0
+ * parseMonthId("2026-12"); // 24323
+ */
+export function parseMonthId(id: string): number {
+  /* Four-digit year (or longer without leading zeros), a hyphen, month 01-12. */
+  const MONTH_ID_PATTERN = /^(\d{4}|[1-9]\d{4,})-(0[1-9]|1[0-2])$/;
+  const MONTHS_PER_YEAR = 12;
+
+  const match = MONTH_ID_PATTERN.exec(id);
+  if (!match) {
+    throw new RangeError(`Invalid month id: "${id}"`);
+  }
+
+  const month = Number(match[1]) * MONTHS_PER_YEAR + Number(match[2]) - 1;
+  if (!Number.isSafeInteger(month)) {
+    throw new RangeError(`Month id out of range: "${id}"`);
+  }
+
+  return month;
+}
+
+function get_Zinstage(daten: TilgungsplanDaten, _monthId: string): number {
+  return daten.Zinstage[_monthId] ?? 30;
+}
+function get_Tilgungsraten(
+  daten: TilgungsplanDaten,
+  _monthId: string,
+  tilgungssatz: number,
+): number {
+  return daten.Tilgungsraten[_monthId] ?? tilgungssatz;
+}
+
+function get_Sondertilgungen(
+  daten: TilgungsplanDaten,
+  _monthId: string,
+): number {
+  return daten.Sondertilgungen[_monthId] ?? 0;
 }
 
 export function calc_tilgungsverlauf(
@@ -43,10 +118,12 @@ export function calc_tilgungsverlauf(
   const FirstZinsrate = darlehenssumme * zinssatz;
 
   while (restschulden > 0 && index < 1200) {
-    let _tage = daten.Zinstage[index] ?? 30;
-    let _tilgungssatz = daten.Tilgungsraten[index] ?? tilgungssatz;
+    let month_id = monthId(beginn + index);
+    let _tage = get_Zinstage(daten, month_id);
+    let _tilgungssatz = get_Tilgungsraten(daten, month_id, tilgungssatz);
+    let _sondertilgung = get_Sondertilgungen(daten, month_id);
+
     let _tilungsrate = darlehenssumme * _tilgungssatz;
-    let _sondertilgung = daten.Sondertilgungen[index] ?? 0;
     let _zinsrate = Math.round((((restschulden * zinssatz) / 12) * _tage) / 30);
     let rate = Math.round(
       // NOTE: Nicht ganz korrekt die Rate ist eigentlich nicht von den Zinstagen im Monat abhängig
@@ -60,6 +137,7 @@ export function calc_tilgungsverlauf(
     result.push({
       monat_absolute: beginn + index,
       monat_relative: index,
+      monthId: monthId(beginn + index),
       restschulden: restschulden / 100,
       rate: real_rate / 100,
       tilgung: _tilgungssatz,

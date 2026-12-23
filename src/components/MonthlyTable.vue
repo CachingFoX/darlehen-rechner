@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch, onBeforeMount } from "vue";
+import { ref, computed, watch, onBeforeMount, onMounted } from "vue";
 import ValueCurrency from "./ValueCurrency.vue";
 import ValuePercent from "./ValuePercent.vue";
 import ValueUnit from "./ValueUnit.vue";
@@ -16,6 +16,7 @@ import {
 } from "../utils/time.ts";
 import { useDarlehenStore } from "../stores/darlehen.ts";
 import { useAppStore } from "../stores/app.ts";
+import { monthId, parseMonthId } from "@/utils/tilgung.ts";
 
 const storeApp = useAppStore();
 const storeDarlehen = useDarlehenStore();
@@ -24,7 +25,7 @@ const props = defineProps({
   tilgungsplan: { type: Object, default: null },
 });
 
-let delta = ref<Record<number, DataEintrag>>({});
+let delta = ref<Record<string, DataEintrag>>({});
 
 watch(
   () => props.tilgungsplan,
@@ -40,126 +41,127 @@ watch(
 const enable = false;
 const disable = true;
 
-const tilgung_dec = (index: number) => {
-  if (index in props.tilgungsplan.daten.Tilgungsraten) {
-    props.tilgungsplan.daten.Tilgungsraten[index] = Math.max(
-      props.tilgungsplan.daten.Tilgungsraten[index] - 0.01,
+const tilgung_dec = (monthId: string) => {
+  if (monthId in props.tilgungsplan.daten.Tilgungsraten) {
+    props.tilgungsplan.daten.Tilgungsraten[monthId] = Math.max(
+      props.tilgungsplan.daten.Tilgungsraten[monthId] - 0.01,
       0,
     );
   } else {
-    props.tilgungsplan.daten.Tilgungsraten[index] = Math.max(
+    props.tilgungsplan.daten.Tilgungsraten[monthId] = Math.max(
       storeDarlehen.Tilgungssatz - 0.01,
       0,
     );
   }
 };
-const tilgung_inc = (index: number) => {
-  if (index in props.tilgungsplan.daten.Tilgungsraten) {
-    props.tilgungsplan.daten.Tilgungsraten[index] =
-      props.tilgungsplan.daten.Tilgungsraten[index] + 0.01;
+const tilgung_inc = (monthId: string) => {
+  if (monthId in props.tilgungsplan.daten.Tilgungsraten) {
+    props.tilgungsplan.daten.Tilgungsraten[monthId] =
+      props.tilgungsplan.daten.Tilgungsraten[monthId] + 0.01;
   } else {
-    props.tilgungsplan.daten.Tilgungsraten[index] =
+    props.tilgungsplan.daten.Tilgungsraten[monthId] =
       storeDarlehen.Tilgungssatz + 0.01;
   }
 };
-const tilgung_del = (index: number) => {
-  delete props.tilgungsplan.daten.Tilgungsraten[index];
+const tilgung_del = (monthId: string) => {
+  delete props.tilgungsplan.daten.Tilgungsraten[monthId];
 };
-const tilgung_xxx = (index: number) => {
-  if (index) {
-    props.tilgungsplan.daten.Tilgungsraten[index] =
-      props.tilgungsplan.daten.Tilgungsraten[index - 1];
+const tilgung_xxx = (_monthId: string) => {
+  let previous_month = monthId(parseMonthId(_monthId) - 1);
+  if (_monthId) {
+    props.tilgungsplan.daten.Tilgungsraten[_monthId] =
+      props.tilgungsplan.daten.Tilgungsraten[previous_month];
   }
 };
 
-const tilgung_del_disabled = (index: number): boolean => {
-  return index in props.tilgungsplan.daten.Tilgungsraten ? enable : disable;
+const tilgung_del_disabled = (monthId: string): boolean => {
+  return monthId in props.tilgungsplan.daten.Tilgungsraten ? enable : disable;
 };
-const tilgung_xxx_disabled = (index: number): boolean => {
-  return index ? enable : disable;
+const tilgung_xxx_disabled = (monthId: string): boolean => {
+  return monthId ? enable : disable;
 };
-const tilgung_dec_disabled = (index: number) => {
+const tilgung_dec_disabled = (monthId: string) => {
   return enable;
 };
-const tilgung_inc_disabled = (index: number) => {
+const tilgung_inc_disabled = (monthId: string) => {
   return enable;
 };
 
-const zinstage = (index: number) => {
-  if (index in props.tilgungsplan.daten.Zinstage) {
-    return props.tilgungsplan.daten.Zinstage[index] + " Tage";
+const zinstage = (monthId: string) => {
+  if (monthId in props.tilgungsplan.daten.Zinstage) {
+    return props.tilgungsplan.daten.Zinstage[monthId] + " Tage";
   }
   return "30 Tage";
 };
 
-const zinstage2 = (index: number) => {
-  if (index in props.tilgungsplan.daten.Zinstage) {
-    return props.tilgungsplan.daten.Zinstage[index] + " Tage";
+const zinstage2 = (monthId: string) => {
+  if (monthId in props.tilgungsplan.daten.Zinstage) {
+    return props.tilgungsplan.daten.Zinstage[monthId] + " Tage";
   }
   return "30 Tage";
 };
 
-const zinstage_dec = (index: number) => {
-  if (index in props.tilgungsplan.daten.Zinstage) {
-    props.tilgungsplan.daten.Zinstage[index] = Math.max(
-      props.tilgungsplan.daten.Zinstage[index] - 1,
+const zinstage_dec = (monthId: string) => {
+  if (monthId in props.tilgungsplan.daten.Zinstage) {
+    props.tilgungsplan.daten.Zinstage[monthId] = Math.max(
+      props.tilgungsplan.daten.Zinstage[monthId] - 1,
       0,
     );
   } else {
-    props.tilgungsplan.daten.Zinstage[index] = 29;
+    props.tilgungsplan.daten.Zinstage[monthId] = 29;
   }
 };
-const zinstage_inc = (index: number) => {
-  if (index in props.tilgungsplan.daten.Zinstage) {
-    props.tilgungsplan.daten.Zinstage[index] = Math.min(
-      props.tilgungsplan.daten.Zinstage[index] + 1,
+const zinstage_inc = (monthId: string) => {
+  if (monthId in props.tilgungsplan.daten.Zinstage) {
+    props.tilgungsplan.daten.Zinstage[monthId] = Math.min(
+      props.tilgungsplan.daten.Zinstage[monthId] + 1,
       30,
     );
   } else {
-    props.tilgungsplan.daten.Zinstage[index] = 1;
+    props.tilgungsplan.daten.Zinstage[monthId] = 1;
   }
 };
 
-const zinstage_del = (index: number) => {
-  delete props.tilgungsplan.daten.Zinstage[index];
+const zinstage_del = (monthId: string) => {
+  delete props.tilgungsplan.daten.Zinstage[monthId];
 };
 
-const zinstage_zero = (index: number) => {
-  props.tilgungsplan.daten.Zinstage[index] = 0;
+const zinstage_zero = (monthId: string) => {
+  props.tilgungsplan.daten.Zinstage[monthId] = 0;
 };
 
-const zinstage_dec_disabled = (index: number) => {
-  return index in props.tilgungsplan.daten.Zinstage
-    ? props.tilgungsplan.daten.Zinstage[index] <= 0
+const zinstage_dec_disabled = (monthId: string) => {
+  return monthId in props.tilgungsplan.daten.Zinstage
+    ? props.tilgungsplan.daten.Zinstage[monthId] <= 0
       ? disable
       : enable
     : enable;
 };
-const zinstage_inc_disabled = (index: number) => {
-  return index in props.tilgungsplan.daten.Zinstage
-    ? props.tilgungsplan.daten.Zinstage[index] >= 30
+const zinstage_inc_disabled = (monthId: string) => {
+  return monthId in props.tilgungsplan.daten.Zinstage
+    ? props.tilgungsplan.daten.Zinstage[monthId] >= 30
       ? disable
       : enable
     : disable;
 };
-const zinstage_del_disabled = (index: number): boolean => {
-  return index in props.tilgungsplan.daten.Zinstage ? enable : disable;
+const zinstage_del_disabled = (monthId: string): boolean => {
+  return monthId in props.tilgungsplan.daten.Zinstage ? enable : disable;
 };
 
-const zinstage_zero_disabled = (index: number): boolean => {
-  return index in props.tilgungsplan.daten.Zinstage
-    ? props.tilgungsplan.daten.Zinstage[index] == 0
+const zinstage_zero_disabled = (monthId: string): boolean => {
+  return monthId in props.tilgungsplan.daten.Zinstage
+    ? props.tilgungsplan.daten.Zinstage[monthId] == 0
       ? disable
       : enable
     : enable;
 };
 
-const sondertilgung_del = (index: number) => {
-  delete props.tilgungsplan.daten.Sondertilgungen[index];
+const sondertilgung_del = (monthId: string) => {
+  delete props.tilgungsplan.daten.Sondertilgungen[monthId];
 };
 
-const sondertilgung_del_disabled = (index: number): boolean => {
-  return index in props.tilgungsplan.daten.Sondertilgungen ? enable : disable;
+const sondertilgung_del_disabled = (monthId: string): boolean => {
+  return monthId in props.tilgungsplan.daten.Sondertilgungen ? enable : disable;
 };
 
 const aktueller_monat = aktueller_monat_absolute();
@@ -192,6 +194,9 @@ const buttons_zinsen = ref<ButtonDef[]>([
     disabled: zinstage_del_disabled,
   },
 ]);
+
+console.log(props.tilgungsplan);
+console.log(props.tilgungsplan.Name.value);
 </script>
 
 <template>
@@ -247,7 +252,7 @@ const buttons_zinsen = ref<ButtonDef[]>([
             <ValuePercent :value="rate.tilgung" class="monospace pr-3" />
             <MiniButtonsGroup
               :buttons="buttons_tilgung"
-              :index="Number(index)"
+              :month-id="rate.monthId"
               v-show="storeApp.edit_mode"
             />
           </td>
@@ -258,12 +263,12 @@ const buttons_zinsen = ref<ButtonDef[]>([
             <ValueCurrency :value="rate.zins * -1" class="monospace" />
 
             <span class="pl-4 pr-2" v-show="storeApp.edit_mode">{{
-              zinstage(Number(index))
+              zinstage(rate.monthId)
             }}</span>
 
             <MiniButtonsGroup
               :buttons="buttons_zinsen"
-              :index="Number(index)"
+              :month-id="rate.monthId"
               v-show="storeApp.edit_mode"
             />
           </td>
@@ -285,9 +290,7 @@ const buttons_zinsen = ref<ButtonDef[]>([
                 :hide-details="true"
                 variant="outlined"
                 density="compact"
-                v-model="
-                  props.tilgungsplan.daten.Sondertilgungen[Number(index)]
-                "
+                v-model="props.tilgungsplan.daten.Sondertilgungen[rate.monthId]"
                 suffix="€"
                 rounded="s-lg e-0"
               />
@@ -299,8 +302,8 @@ const buttons_zinsen = ref<ButtonDef[]>([
               >
                 <v-btn
                   icon="mdi-trash-can-outline"
-                  @click="sondertilgung_del(Number(index))"
-                  :disabled="sondertilgung_del_disabled(Number(index))"
+                  @click="sondertilgung_del(rate.monthId)"
+                  :disabled="sondertilgung_del_disabled(rate.monthId)"
                 ></v-btn>
               </v-btn-group>
             </div>
@@ -311,7 +314,7 @@ const buttons_zinsen = ref<ButtonDef[]>([
         </tr>
 
         <tr
-          v-if="delta && Number(index) in delta"
+          v-if="delta && rate.monthId in delta"
           :class="{
             'current-month': rate.monat_absolute == aktueller_monat,
             past: rate.monat_absolute < aktueller_monat,
@@ -320,30 +323,30 @@ const buttons_zinsen = ref<ButtonDef[]>([
           <td></td>
           <td></td>
           <td colspan="2" style="text-align: right">
-            <div v-if="delta?.[Number(index)]?.Tilgung">
-              <div v-if="delta?.[Number(index)]?.Tilgung?.delta.zinsen != 0">
+            <div v-if="delta[rate.monthId]?.Tilgung">
+              <div v-if="delta?.[rate.monthId]?.Tilgung?.delta.zinsen != 0">
                 <ValueCurrency
                   :value="
-                    Math.abs(delta?.[Number(index)]?.Tilgung?.delta.zinsen ?? 0)
+                    Math.abs(delta?.[rate.monthId]?.Tilgung?.delta.zinsen ?? 0)
                   "
                   class="monospace"
                 />
                 {{
-                  (delta?.[Number(index)]?.Tilgung?.delta.zinsen ?? 0) > 0
+                  (delta?.[rate.monthId]?.Tilgung?.delta.zinsen ?? 0) > 0
                     ? "mehr"
                     : "weniger"
                 }}
                 Zinsen
               </div>
 
-              <div v-if="delta?.[Number(index)]?.Tilgung?.delta.dauer">
+              <div v-if="delta?.[rate.monthId]?.Tilgung?.delta.dauer">
                 {{
                   textZeitspanne(
-                    Math.abs(delta?.[Number(index)]?.Tilgung?.delta.dauer ?? 0),
+                    Math.abs(delta?.[rate.monthId]?.Tilgung?.delta.dauer ?? 0),
                   )
                 }}
                 {{
-                  (delta?.[Number(index)]?.Tilgung?.delta.dauer ?? 0) > 0
+                  (delta?.[rate.monthId]?.Tilgung?.delta.dauer ?? 0) > 0
                     ? "länger"
                     : "kürzer"
                 }}
@@ -353,35 +356,35 @@ const buttons_zinsen = ref<ButtonDef[]>([
           <td></td>
           <td></td>
           <td style="text-align: right">
-            <div v-if="delta?.[Number(index)]?.Sondertilgung">
+            <div v-if="delta?.[rate.monthId]?.Sondertilgung">
               <div
-                v-if="delta?.[Number(index)]?.Sondertilgung?.delta.zinsen != 0"
+                v-if="delta?.[rate.monthId]?.Sondertilgung?.delta.zinsen != 0"
               >
                 <ValueCurrency
                   :value="
                     Math.abs(
-                      delta?.[Number(index)]?.Sondertilgung?.delta.zinsen ?? 0,
+                      delta?.[rate.monthId]?.Sondertilgung?.delta.zinsen ?? 0,
                     )
                   "
                   class="monospace"
                 />
                 {{
-                  (delta?.[Number(index)]?.Sondertilgung?.delta.zinsen ?? 0) > 0
+                  (delta?.[rate.monthId]?.Sondertilgung?.delta.zinsen ?? 0) > 0
                     ? "mehr"
                     : "weniger"
                 }}
                 Zinsen
               </div>
-              <div v-if="delta?.[Number(index)]?.Sondertilgung?.delta.dauer">
+              <div v-if="delta?.[rate.monthId]?.Sondertilgung?.delta.dauer">
                 {{
                   textZeitspanne(
                     Math.abs(
-                      delta?.[Number(index)]?.Sondertilgung?.delta.dauer ?? 0,
+                      delta?.[rate.monthId]?.Sondertilgung?.delta.dauer ?? 0,
                     ),
                   )
                 }}
                 {{
-                  (delta?.[Number(index)]?.Sondertilgung?.delta.dauer ?? 0) > 0
+                  (delta?.[rate.monthId]?.Sondertilgung?.delta.dauer ?? 0) > 0
                     ? "länger"
                     : "kürzer"
                 }}
@@ -389,7 +392,6 @@ const buttons_zinsen = ref<ButtonDef[]>([
             </div>
           </td>
           <td></td>
-          <!-- <td colspan="1000" style="text-align: left">{{ delta[index] }}</td>-->
         </tr>
 
         <tr

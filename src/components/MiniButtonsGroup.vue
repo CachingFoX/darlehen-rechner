@@ -4,7 +4,7 @@ import type { ButtonDef } from "@/components/ButtonDef.ts";
 
 const props = defineProps({
   buttons: { type: Array as PropType<ButtonDef[]>, default: [] },
-  index: { type: Number, default: 0 },
+  monthId: { type: String, default: "" },
 });
 </script>
 
@@ -14,8 +14,8 @@ const props = defineProps({
       v-for="(button, index) in props.buttons"
       :key="index"
       :icon="button.icon"
-      @click="button.click(Number(props.index))"
-      :disabled="button.disabled(Number(props.index))"
+      @click="button.click(props.monthId)"
+      :disabled="button.disabled(props.monthId)"
     />
   </v-btn-group>
 </template>

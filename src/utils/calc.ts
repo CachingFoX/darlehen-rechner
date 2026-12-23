@@ -25,7 +25,7 @@ export function calc(
   const targetData = ref(newTilgungsplanDaten());
 
   const y = useTilgungsplan(targetData);
-  const data: Record<number, DataEintrag> = {};
+  const data: Record<string, DataEintrag> = {};
 
   // Auswirkung von Änderung an der Rate (Tilgung und Zisen) auf den Tilgungsplan berechen/simulieren
   // Auswirkung von Änderung an Sondertilgung auf den Tilgungsplan berechen/simulieren.
@@ -36,10 +36,7 @@ export function calc(
       ...Object.keys(sourceData.Zinstage),
       ...Object.keys(sourceData.Sondertilgungen),
     ]),
-  ]
-    .map(Number)
-    .sort((a, b) => a - b);
-  console.log(months);
+  ].sort();
 
   for (const month of months) {
     // Rate
@@ -90,5 +87,6 @@ export function calc(
       };
     }
   }
+
   return data;
 }

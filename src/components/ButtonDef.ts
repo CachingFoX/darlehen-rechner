@@ -1,5 +1,5 @@
 export interface ButtonDef {
   icon: string;
-  click: (index: number) => void;
-  disabled: (index: number) => boolean;
+  click: (monthId: string) => void;
+  disabled: (monthId: string) => boolean;
 }
