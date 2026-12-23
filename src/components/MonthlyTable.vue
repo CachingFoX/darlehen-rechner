@@ -194,9 +194,6 @@ const buttons_zinsen = ref<ButtonDef[]>([
     disabled: zinstage_del_disabled,
   },
 ]);
-
-console.log(props.tilgungsplan);
-console.log(props.tilgungsplan.Name.value);
 </script>
 
 <template>
