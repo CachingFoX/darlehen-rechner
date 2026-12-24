@@ -25,19 +25,6 @@ const props = defineProps({
   tilgungsplan: { type: Object, default: null },
 });
 
-let delta = ref<Record<string, DataEintrag>>({});
-
-watch(
-  () => props.tilgungsplan,
-  (newValue, oldValue) => {
-    delta.value = calc(props.tilgungsplan.daten);
-  },
-  {
-    deep: true, // Optional: reagiert auch, wenn sich Inhalte innerhalb des Arrays/Objekts ändern
-    immediate: true, // Optional: läuft auch direkt einmal beim Initialisieren der Komponente
-  },
-);
-
 const enable = false;
 const disable = true;
 
@@ -212,7 +199,7 @@ const buttons_zinsen = ref<ButtonDef[]>([
     </thead>
     <tbody>
       <template
-        v-for="(rate, index) in props.tilgungsplan.monate.value"
+        v-for="(rate, index) in props.tilgungsplan.monatePlus.value"
         :key="index"
       >
         <tr
@@ -311,7 +298,7 @@ const buttons_zinsen = ref<ButtonDef[]>([
         </tr>
 
         <tr
-          v-if="delta && rate.monthId in delta"
+          v-if="rate.changes"
           :class="{
             'current-month': rate.monat_absolute == aktueller_monat,
             past: rate.monat_absolute < aktueller_monat,
@@ -320,30 +307,28 @@ const buttons_zinsen = ref<ButtonDef[]>([
           <td></td>
           <td></td>
           <td colspan="2" style="text-align: right">
-            <div v-if="delta[rate.monthId]?.Tilgung">
-              <div v-if="delta?.[rate.monthId]?.Tilgung?.delta.zinsen != 0">
+            <div v-if="rate.changes.Tilgung">
+              <div v-if="rate.changes.Tilgung?.delta.zinsen != 0">
                 <ValueCurrency
-                  :value="
-                    Math.abs(delta?.[rate.monthId]?.Tilgung?.delta.zinsen ?? 0)
-                  "
+                  :value="Math.abs(rate.changes.Tilgung?.delta.zinsen ?? 0)"
                   class="monospace"
                 />
                 {{
-                  (delta?.[rate.monthId]?.Tilgung?.delta.zinsen ?? 0) > 0
+                  (rate.changes.Tilgung?.delta.zinsen ?? 0) > 0
                     ? "mehr"
                     : "weniger"
                 }}
                 Zinsen
               </div>
 
-              <div v-if="delta?.[rate.monthId]?.Tilgung?.delta.dauer">
+              <div v-if="rate.changes.Tilgung?.delta.dauer">
                 {{
                   textZeitspanne(
-                    Math.abs(delta?.[rate.monthId]?.Tilgung?.delta.dauer ?? 0),
+                    Math.abs(rate.changes.Tilgung?.delta.dauer ?? 0),
                   )
                 }}
                 {{
-                  (delta?.[rate.monthId]?.Tilgung?.delta.dauer ?? 0) > 0
+                  (rate.changes.Tilgung?.delta.dauer ?? 0) > 0
                     ? "länger"
                     : "kürzer"
                 }}
@@ -353,42 +338,51 @@ const buttons_zinsen = ref<ButtonDef[]>([
           <td></td>
           <td></td>
           <td style="text-align: right">
-            <div v-if="delta?.[rate.monthId]?.Sondertilgung">
-              <div
-                v-if="delta?.[rate.monthId]?.Sondertilgung?.delta.zinsen != 0"
-              >
+            <div v-if="rate.changes.Sondertilgung">
+              <div v-if="rate.changes.Sondertilgung?.delta.zinsen != 0">
                 <ValueCurrency
                   :value="
-                    Math.abs(
-                      delta?.[rate.monthId]?.Sondertilgung?.delta.zinsen ?? 0,
-                    )
+                    Math.abs(rate.changes.Sondertilgung?.delta.zinsen ?? 0)
                   "
                   class="monospace"
                 />
                 {{
-                  (delta?.[rate.monthId]?.Sondertilgung?.delta.zinsen ?? 0) > 0
+                  (rate.changes.Sondertilgung?.delta.zinsen ?? 0) > 0
                     ? "mehr"
                     : "weniger"
                 }}
                 Zinsen
               </div>
-              <div v-if="delta?.[rate.monthId]?.Sondertilgung?.delta.dauer">
+              <div v-if="rate.changes.Sondertilgung?.delta.dauer">
                 {{
                   textZeitspanne(
-                    Math.abs(
-                      delta?.[rate.monthId]?.Sondertilgung?.delta.dauer ?? 0,
-                    ),
+                    Math.abs(rate.changes.Sondertilgung?.delta.dauer ?? 0),
                   )
                 }}
                 {{
-                  (delta?.[rate.monthId]?.Sondertilgung?.delta.dauer ?? 0) > 0
+                  (rate.changes.Sondertilgung?.delta.dauer ?? 0) > 0
                     ? "länger"
                     : "kürzer"
                 }}
               </div>
             </div>
           </td>
-          <td></td>
+          <td style="text-align: right">
+            <!--
+            Zinsen total:<br />
+            <ValueCurrency
+              style="font-size: 8pt"
+              :value="
+                rate.changes.Sondertilgung?.zinsen
+                  ? rate.changes.Sondertilgung?.zinsen
+                  : 0 + rate.changes.Tilgung?.zinsen
+                    ? rate.changes.Tilgung?.zinsen
+                    : 0
+              "
+              class="monospace"
+            />)
+            -->
+          </td>
         </tr>
 
         <tr
