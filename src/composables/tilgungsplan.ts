@@ -1,8 +1,13 @@
 import { computed } from "vue";
 import { toValue, type MaybeRefOrGetter } from "vue";
 import { useDarlehenStore } from "@/stores/darlehen";
-import type { TilgungsplanDaten, TilgungsMonat } from "@/utils/tilgung.ts";
+import type {
+  TilgungsplanDaten,
+  TilgungsMonat,
+  TilgungsMonatPlus,
+} from "@/utils/tilgung.ts";
 import { calc_tilgungsverlauf, newTilgungsplanDaten } from "@/utils/tilgung.ts";
+import { calc } from "@/utils/calc.ts";
 
 export function useTilgungsplan(daten: MaybeRefOrGetter<TilgungsplanDaten>) {
   const storeDarlehen = useDarlehenStore();
@@ -64,6 +69,26 @@ export function useTilgungsplan(daten: MaybeRefOrGetter<TilgungsplanDaten>) {
     );
   });
 
+  const monatePlus = computed<TilgungsMonat[]>(() => {
+    let monate = calc_tilgungsverlauf(
+      storeDarlehen.Darlehenssumme,
+      storeDarlehen.Zinssatz,
+      storeDarlehen.Tilgungssatz,
+      storeDarlehen.Beginn,
+      storeDarlehen.Laufzeit,
+      toValue(daten),
+    );
+
+    let changes = calc(toValue(daten)); // Change in the Repayment Schedule
+
+    return monate.map(
+      (month): TilgungsMonatPlus => ({
+        ...month,
+        changes: changes[month.monthId], // in case of not exists => undefined
+      }),
+    );
+  });
+
   const Name = computed(() => {
     return toValue(daten).Name;
   });
@@ -79,6 +104,7 @@ export function useTilgungsplan(daten: MaybeRefOrGetter<TilgungsplanDaten>) {
 
   return {
     monate,
+    monatePlus,
     letzer_monat,
     aktuller_monat,
     zinsen_total,

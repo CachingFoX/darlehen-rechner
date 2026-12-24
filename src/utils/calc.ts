@@ -1,27 +1,11 @@
 import { ref, computed, watch, onBeforeMount } from "vue";
 import { useTilgungsplan } from "@/composables/tilgungsplan.ts";
 import { newTilgungsplanDaten } from "@/utils/tilgung.ts";
-import type { TilgungsplanDaten } from "@/utils/tilgung.ts";
-
-interface Delta {
-  zinsen: number;
-  dauer: number;
-}
-
-interface Szenario {
-  zinsen: number;
-  dauer: number;
-  delta: Delta;
-}
-
-export interface DataEintrag {
-  Sondertilgung?: Szenario;
-  Tilgung?: Szenario;
-}
+import type { TilgungsplanDaten, DataEintrag } from "@/utils/tilgung.ts";
 
 export function calc(
   sourceData: TilgungsplanDaten,
-): Record<number, DataEintrag> {
+): Record<string, DataEintrag> {
   const targetData = ref(newTilgungsplanDaten());
 
   const y = useTilgungsplan(targetData);

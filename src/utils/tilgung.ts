@@ -1,3 +1,19 @@
+interface Delta {
+  zinsen: number;
+  dauer: number;
+}
+
+interface Szenario {
+  zinsen: number;
+  dauer: number;
+  delta: Delta;
+}
+
+export interface DataEintrag {
+  Sondertilgung?: Szenario;
+  Tilgung?: Szenario;
+}
+
 export interface TilgungsplanDaten {
   Id: string;
   Name: string;
@@ -15,6 +31,19 @@ export interface TilgungsMonat {
   zins: number;
   zins_total: number;
   sondertilgung: number;
+}
+
+export interface TilgungsMonatPlus {
+  monat_absolute: number;
+  monat_relative: number;
+  monthId: string;
+  restschulden: number;
+  rate: number;
+  tilgung: number;
+  zins: number;
+  zins_total: number;
+  sondertilgung: number;
+  changes: undefined | DataEintrag;
 }
 
 export function newTilgungsplanDaten(): TilgungsplanDaten {

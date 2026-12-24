@@ -7,7 +7,7 @@ import MiniButtonsGroup from "@/components/MiniButtonsGroup.vue";
 import { textMonatLangJahr, textZeitspanne } from "../utils/time.ts";
 import type { ButtonDef } from "@/components/ButtonDef.ts";
 import { calc } from "@/utils/calc.ts";
-import type { DataEintrag } from "@/utils/calc.ts";
+import type { DataEintrag } from "@/utils/tilgung.ts";
 
 import {
   textMonatLang,
